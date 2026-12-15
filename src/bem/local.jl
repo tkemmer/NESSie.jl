@@ -64,7 +64,7 @@ function solve(
 ) where T
     method === :gmres && return _solve_implicit(lt, model; kwargs...)
     method === :blas  && return _solve_explicit(lt, model; kwargs...)
-    ArgumentError("Invalid method '$method'! Supported values: :gmres, :blas")
+    throw(ArgumentError("Invalid method '$method'! Supported values: :gmres, :blas"))
 end
 
 """
