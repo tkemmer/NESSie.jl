@@ -588,12 +588,13 @@ Creates and returns a bounding box for the given model.
 (https://juliageometry.github.io/GeometryBasics.jl/stable/primitives/#HyperRectangle)
    """
 function GeometryBasics.Rect(model::Model{T, Triangle{T}}; padding::T = zero(T)) where T
-    xdims = extrema(getindex.(model.nodes, 1); init = zeros(T, 2)) .+ (-padding, padding)
-    ydims = extrema(getindex.(model.nodes, 2); init = zeros(T, 2)) .+ (-padding, padding)
-    zdims = extrema(getindex.(model.nodes, 3); init = zeros(T, 2)) .+ (-padding, padding)
-    GeometryBasics.Rect(
-        T[xdims[1], ydims[1], zdims[1]],
-        T[xdims[2] - xdims[1], ydims[2] - ydims[1], zdims[2] - zdims[1]])
+    lo, hi = if isempty(model.nodes)
+        zeros(T, 3), zeros(T, 3)
+    else
+        T[minimum(node -> node[i], model.nodes) for i in 1:3],
+        T[maximum(node -> node[i], model.nodes) for i in 1:3]
+    end
+    GeometryBasics.Rect(lo .- padding, hi .- lo .+ 2padding)
 end
 
 
