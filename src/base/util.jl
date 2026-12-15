@@ -428,14 +428,17 @@ function _generate_sphere(
 ) where T <: AbstractFloat
     fname = "$(tempname(cleanup = false)).msh"
     gmsh.initialize()
-    gmsh.model.add("sphere")
-    gmsh.model.occ.addSphere(center..., radius)
-    gmsh.model.occ.synchronize()
-    gmsh.option.setNumber("Mesh.CharacteristicLengthMin", lc_min)
-    gmsh.option.setNumber("Mesh.CharacteristicLengthMax", lc_max)
-    gmsh.model.mesh.generate(2)
-    gmsh.write(fname)
-    gmsh.finalize()
+    try
+        gmsh.model.add("sphere")
+        gmsh.model.occ.addSphere(center..., radius)
+        gmsh.model.occ.synchronize()
+        gmsh.option.setNumber("Mesh.CharacteristicLengthMin", lc_min)
+        gmsh.option.setNumber("Mesh.CharacteristicLengthMax", lc_max)
+        gmsh.model.mesh.generate(2)
+        gmsh.write(fname)
+    finally
+        gmsh.finalize()
+    end
 
     model = Model(FileIO.load(fname; pointtype = _pointtype(T)))
     try

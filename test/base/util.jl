@@ -419,6 +419,14 @@ end
     end
 end
 
+@testset "_generate_sphere" begin
+    using NESSie: _generate_sphere, gmsh
+
+    # regression test: gmsh must be finalized even if mesh generation fails
+    @test_throws ErrorException _generate_sphere(Float64, [0.0, 0.0, 0.0], -1.0)
+    @test gmsh.isInitialized() == 0
+end
+
 @test_skip nessie_data_path
 @test_skip _sign
 @test_skip cathetus
