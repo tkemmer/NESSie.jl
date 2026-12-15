@@ -1,6 +1,6 @@
 # =========================================================================================
 """
-    struct Kfun{T} <: InteractionFunction{Vector{T}, Triangle{T}, T} end
+    struct Kfun{T} <: InteractionFunction{T, Tuple{Vector{T}, Triangle{T}}} end
 
 Interaction function for an implicit representation of potential matrix `K`.
 """
@@ -13,7 +13,7 @@ end
 
 # =========================================================================================
 """
-    struct Kyfun{T} <: InteractionFunction{Vector{T}, Triangle{T}, T}
+    struct Kyfun{T} <: InteractionFunction{T, Tuple{Vector{T}, TriangleQuad{T}}}
         yuk::T   # exponent of the Yukawa operator's fundamental solution
     end
 
@@ -31,7 +31,7 @@ end
 
 # =========================================================================================
 """
-    struct Vfun{T} <: InteractionFunction{Vector{T}, Triangle{T}, T} end
+    struct Vfun{T} <: InteractionFunction{T, Tuple{Vector{T}, Triangle{T}}} end
 
 Interaction function for an implicit representation of potential matrix `V`.
 """
@@ -44,7 +44,7 @@ end
 
 # =========================================================================================
 """
-    struct Vyfun{T} <: InteractionFunction{Vector{T}, Triangle{T}, T}
+    struct Vyfun{T} <: InteractionFunction{T, Tuple{Vector{T}, TriangleQuad{T}}}
         yuk::T   # exponent of the Yukawa operator's fundamental solution
     end
 
