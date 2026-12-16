@@ -1,4 +1,26 @@
+using NESSie: _molpotential, _molpotential_dn
 using NESSie.TestModel
+
+@testset "molecular potentials" begin
+    for T in testtypes
+        nodes = Vector{T}[[0, 0, 0], [1, 0, 0], [0, 1, 0]]
+        charges = [Charge(T[0, 0, 1, 1]...), Charge(T[1, 1, 1, -0.5]...)]
+        model = Model(nodes, [Triangle(nodes...)], charges)
+        Ξ = Vector{T}[[0, 0, 2], [3, -1, 2]]
+
+        @test (@test_deprecated φmol(Ξ[1], charges)) == _molpotential(Ξ[1], charges)
+        @test (@test_deprecated φmol(Ξ, charges)) == _molpotential(Ξ, charges)
+        @test (@test_deprecated φmol(model)) == _molpotential(model)
+
+        @test (@test_deprecated ∂ₙφmol(model.elements, charges)) ==
+            _molpotential_dn(model.elements, charges)
+        @test (@test_deprecated ∂ₙφmol(model)) == _molpotential_dn(model.elements, charges)
+
+        # ∇(q/|ξ - x|) = -q(ξ - x)/|ξ - x|³
+        @test (@test_deprecated ∇φmol(Ξ[1], charges[1:1])) ≈ T[0, 0, -1]
+        @test (@test_deprecated ∇φmol(Ξ, charges)) ≈ [∇φmol(ξ, charges) for ξ in Ξ]
+    end
+end
 
 @testset "Born ion potentials" begin
     for T in testtypes, lt in (LocalES, NonlocalES)
