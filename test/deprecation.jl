@@ -114,3 +114,15 @@ end
         @test ion.params == defaultopt(BornIon{T})
     end
 end
+
+@testset "Xie test model potentials" begin
+    for T in testtypes
+        xie = NonlocalXieModel1(XieSphere(T(2), [Charge(T[0, 0, 0, 1]...)]), 5)
+        ξΩ = T[0, 0, 1]
+        ξΣ = T[0, 0, 3]
+
+        @test (@test_deprecated φΩ(ξΩ, xie)) == espotential(:Ω, ξΩ, xie)
+        @test (@test_deprecated φΣ(ξΣ, xie)) == espotential(:Σ, ξΣ, xie)
+    end
+    @test TestModel.XieModel === XieSphere
+end
