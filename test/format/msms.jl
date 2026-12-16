@@ -57,3 +57,40 @@ x  x  x  x
         [begin close(fv); rm(fnamev); close(ff); rm(fnamef) end for (fnamev, fv, fnamef, ff, _) in testfiles]
     end
 end
+
+@testset "readmsms (file name)" begin
+    for T in testtypes
+        mktempdir() do dir
+            fname = joinpath(dir, "model")
+            write("$fname.vert", """
+            # MSMS solvent excluded surface vertices
+            #vertex #sphere density probe_r
+            x  x  x  x
+            0.0 0.0 0.0 x x x x x x
+            1.0 2.0 3.0 x x x x x x
+            -2.00001 1.337 42.0 x x x x x x
+            """)
+            write("$fname.face", """
+            # MSMS solvent excluded surface faces
+            #faces  #sphere density probe_r
+            x  x  x  x
+            1 2 3 x x
+            2 3 1 x x
+            """)
+
+            model = Format.readmsms(fname, T)
+            @test model isa Model{T, Triangle{T}}
+            @test model.nodes == Vector{T}[[0, 0, 0], [1, 2, 3], [-2.00001, 1.337, 42]]
+            @test length(model.elements) == 2
+            @test model.elements[1].v1 === model.nodes[1]
+            @test model.elements[1].v2 === model.nodes[2]
+            @test model.elements[1].v3 === model.nodes[3]
+            @test model.elements[2].v1 === model.nodes[2]
+            @test model.elements[2].v2 === model.nodes[3]
+            @test model.elements[2].v3 === model.nodes[1]
+
+            # default type
+            @test Format.readmsms(fname) isa Model{Float64, Triangle{Float64}}
+        end
+    end
+end

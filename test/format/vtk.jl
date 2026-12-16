@@ -204,3 +204,39 @@ end
         end
     end
 end
+
+@testset "writevtk (file name)" begin
+    for T in testtypes, ascii in (true, false)
+        nodes = Vector{T}[[0, 0, 0], [0, 0, 3], [0, 3, 0], [1, -3, 3]]
+        model = Model(
+            nodes,
+            Triangle{T}[
+                Triangle(nodes[1], nodes[2], nodes[3]),
+                Triangle(nodes[1], nodes[4], nodes[2])
+            ]
+        )
+        mktempdir() do dir
+            # file extension is appended automatically
+            fname = joinpath(dir, "model")
+            @test Format.writevtk(fname, model; ascii) === nothing
+            @test isfile("$fname.vtp")
+
+            xroot = root(parse_string(read("$fname.vtp", String)))
+            @test name(xroot) == "VTKFile"
+            @test attribute(xroot, "type") == "PolyData"
+            xpiece = only(child_elements(only(child_elements(xroot))))
+            @test name(xpiece) == "Piece"
+            @test attribute(xpiece, "NumberOfPoints") == "4"
+            @test attribute(xpiece, "NumberOfPolys") == "2"
+            xdata = only(child_elements(first(child_elements(xpiece))))
+            @test attribute(xdata, "type") == "$T"
+            @test attribute(xdata, "format") == (ascii ? "ascii" : "binary")
+
+            # file extension is not duplicated
+            fname = joinpath(dir, "model2.vtp")
+            Format.writevtk(fname, model; ascii)
+            @test isfile(fname)
+            @test !isfile("$fname.vtp")
+        end
+    end
+end
