@@ -383,3 +383,20 @@ end
         @test espotential(:Σ, ξΣ, xie) ≈ espotential(:Σ, LocalES, ξΣ, ion) rtol=1e-5
     end
 end
+
+@testset "potentials (centered charge)" begin
+    for T in testtypes
+        params = defaultopt(BornIon{T})
+        ξΩ = T[0.3, -0.5, 1.1]
+        ξΣ = T[1.5, 2.0, -0.8]
+
+        # closed-form solutions vs. series for a slightly off-center charge
+        for M in xie_model_types
+            xie0 = M(unscaled_xiesphere(T(2), [Charge(T[0, 0, 0, 1]...)], params), 15)
+            xieε = M(unscaled_xiesphere(T(2), [Charge(T[1e-4, 0, 0, 1]...)], params), 15)
+            @test rfpotential(:Ω, ξΩ, xie0) ≈ rfpotential(:Ω, ξΩ, xieε) rtol=1e-3
+            @test rfpotential(:Ω, zeros(T, 3), xie0) ≈ rfpotential(:Ω, zeros(T, 3), xieε) rtol=1e-3
+            @test espotential(:Σ, ξΣ, xie0) ≈ espotential(:Σ, ξΣ, xieε) rtol=1e-3
+        end
+    end
+end
