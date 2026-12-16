@@ -5,6 +5,10 @@ using NESSie.BEM, NESSie.TestModel
         ion   = bornion("Ca", T)
         model = Model(ion)
         bem   = solve(NonlocalES, model; method = method)
+
+        @test repr(bem) == "$(typeof(bem))(nodes = $(length(model.nodes)), " *
+            "elements = $(length(model.elements)), charges = $(length(model.charges)))"
+        @test repr(MIME"text/plain"(), bem) == repr(bem)
         Ξ     = LinRange(T[0, 0, 0], T[0, 0, 10], 100)
         ξΩ    = T[0, 0, ion.radius - 0.2]
         ξΓ    = T[0, 0, ion.radius]
@@ -19,6 +23,7 @@ using NESSie.BEM, NESSie.TestModel
         @test res ≈ rfpotential(:Ω, NonlocalES, ξΩ, ion) rtol=0.05
         @test res == rfpotential(:Ω, ξΩ, bem)
         @test res == only(rfpotential(:Ω, [ξΩ], bem))
+        @test res == only(rfpotential(:Ω, (ξ for ξ in [ξΩ]), bem))
 
         res = rfpotential(ξΓ, bem)
         @test res isa T
@@ -45,6 +50,7 @@ using NESSie.BEM, NESSie.TestModel
         @test res ≈ espotential(:Ω, NonlocalES, ξΩ, ion) rtol=0.05
         @test res == espotential(:Ω, ξΩ, bem)
         @test res == only(espotential(:Ω, [ξΩ], bem))
+        @test res == only(espotential(:Ω, (ξ for ξ in [ξΩ]), bem))
 
         res = espotential(ξΓ, bem)
         @test res isa T
