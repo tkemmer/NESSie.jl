@@ -165,6 +165,22 @@ end
 
 # =========================================================================================
 """
+    _ε∞(xie::XieTestModel{T})
+
+Returns the value of ``ε_∞`` to be used in the potential computations for the given test
+model. The local test model corresponds to the limit ``ε_∞ = ε_Σ``, in which both nonlocal
+test models reduce to the local Poisson model (and ``λ`` no longer has any effect). It thus
+ignores the ``ε_∞`` value of its parameters.
+
+# Return type
+`T`
+"""
+@inline _ε∞(xie::XieTestModel) = xie.params.ε∞
+@inline _ε∞(xie::LocalXieModel) = xie.params.εΣ
+
+
+# =========================================================================================
+"""
     _espotential_Ω(ξ::Vector{T}, xie::XieTestModel{T})
     _espotential_Ω(Ξ::AbstractArray{Vector{T}}, xie::XieTestModel{T})
 
@@ -211,14 +227,15 @@ function _rfpotential_Ω(
     λ  = xie.params.λ
     εΩ = xie.params.εΩ
     εΣ = xie.params.εΣ
-    ε∞ = xie.params.ε∞
+    ε∞ = _ε∞(xie)
     M₃ = xie.M₃
     r  = _norm(ξ)
 
     φ = zero(T)
     for (qi, q) in enumerate(xie.charges)   # Eq. (17a)
 
-        # if q is close to the origin, compute nonlocal Born potential
+        # if q is close to the origin, compute the nonlocal Born potential of the first
+        # nonlocal test model (or, with ε∞ = εΣ, the local Born potential)
         # Note: this test model uses a different definition than our Born implementation
         # https://doi.org/10.4208/cicp.170811.211011s
         if _norm(q.pos) < 1e-10
@@ -282,7 +299,7 @@ function _espotential_Σ(
     λ  = xie.params.λ
     εΩ = xie.params.εΩ
     εΣ = xie.params.εΣ
-    ε∞ = xie.params.ε∞
+    ε∞ = _ε∞(xie)
     M₁ = xie.M₁
     M₂ = xie.M₂
     κ  = λ \ √(εΣ/ε∞)
@@ -293,7 +310,8 @@ function _espotential_Σ(
     φ = zero(T)
     for (qi, q) in enumerate(xie.charges)   # Eq. (17a)
 
-        # if q is close to origin, compute nonlocal Born potential
+        # if q is close to the origin, compute the nonlocal Born potential of the first
+        # nonlocal test model (or, with ε∞ = εΣ, the local Born potential)
         # Note: this test model uses a different definition than our Born implementation
         # https://doi.org/10.4208/cicp.170811.211011s
         if _norm(q.pos) < 1e-10

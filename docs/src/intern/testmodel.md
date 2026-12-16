@@ -17,6 +17,7 @@ _rfpotential_Σ
 ## [Utility functions](@id int-util-testmodel)
 ```@docs
 _xie_coefficients
+_ε∞
 legendre
 scalemodel
 spherical_besseli
