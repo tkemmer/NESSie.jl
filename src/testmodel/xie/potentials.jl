@@ -235,6 +235,13 @@ function _rfpotential_Ω(
     φ = zero(T)
     for (qi, q) in enumerate(xie.charges)   # Eq. (17a)
 
+        # if q is close to the origin, all coefficients for n > 0 vanish (r^n = 0), and
+        # the angle between ξ and q.pos is undefined; use only the first term instead
+        if _norm(q.pos) < 1e-10 && xie isa NonlocalXieModel2
+            φ += M₃[1, qi] * q.val
+            continue
+        end
+
         # if q is close to the origin, compute the nonlocal Born potential of the first
         # nonlocal test model (or, with ε∞ = εΣ, the local Born potential)
         # Note: this test model uses a different definition than our Born implementation
@@ -310,6 +317,13 @@ function _espotential_Σ(
 
     φ = zero(T)
     for (qi, q) in enumerate(xie.charges)   # Eq. (17a)
+
+        # if q is close to the origin, all coefficients for n > 0 vanish (r^n = 0), and
+        # the angle between ξ and q.pos is undefined; use only the first term instead
+        if _norm(q.pos) < 1e-10 && xie isa NonlocalXieModel2
+            φ += ((ε∞ - εΣ)/ε∞ * M₂[1, qi] * kᵣ(0) + M₁[1, qi] / r) * q.val
+            continue
+        end
 
         # if q is close to the origin, compute the nonlocal Born potential of the first
         # nonlocal test model (or, with ε∞ = εΣ, the local Born potential)
