@@ -537,18 +537,6 @@ end
 
 const _axpy! = BLAS.axpy!
 
-@inline _gemm(
-    α::T,
-    a::AbstractMatrix{T},
-    b::AbstractMatrix{T},
-) where T = BLAS.gemm('N', 'N', α, a, b)
-
-@inline _gemv(
-    α::T,
-    m::AbstractMatrix{T},
-    v::AbstractVector{T}
-) where T = BLAS.gemv('N', α, m, v)
-
 @inline _gemv!(
     α   ::T,
     m   ::AbstractMatrix{T},
