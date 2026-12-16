@@ -400,6 +400,22 @@ end
             @test box.origin ≈ fill(T(-2.0049999952), 3)
             @test box.widths ≈ fill(T(2 * 1.0049999952 + 2), 3)
         end
+
+        # regression test: bounding box must not include the origin by default
+        let model = Model{T, NESSie.Triangle{T}}()
+            model.nodes = [T[5, 5, 5], T[6, 5, 5], T[5, 6, 5]]
+            model.elements = [NESSie.Triangle(model.nodes...)]
+
+            box = GeometryBasics.Rect(model)
+            @test box isa GeometryBasics.Rect3{T}
+            @test box.origin == T[5, 5, 5]
+            @test box.widths == T[1, 1, 0]
+
+            box = GeometryBasics.Rect(model; padding = one(T))
+            @test box isa GeometryBasics.Rect3{T}
+            @test box.origin == T[4, 4, 4]
+            @test box.widths == T[3, 3, 2]
+        end
     end
 end
 

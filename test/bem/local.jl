@@ -78,3 +78,10 @@ using NESSie.BEM, NESSie.TestModel
         @test_throws ErrorException espotential(:Foo, Ξ, bem)
     end
 end
+
+@testset "Invalid solver method" begin
+    for T in testtypes, lt in (LocalES, NonlocalES)
+        model = Model(bornion("Ca", T))
+        @test_throws ArgumentError solve(lt, model; method = :foo)
+    end
+end
