@@ -16,6 +16,26 @@ end
     for T in testtypes, name in ion_names
         @test typeof(bornion(name, T)) == BornIon{T}
     end
+    @test bornion("Na") == bornion("Na", Float64)
+end
+
+@testset "BornIon" begin
+    for T in testtypes
+        ion = BornIon(T(2), T(1.5))
+        @test ion isa BornIon{T}
+        @test ion.charge.pos == zeros(T, 3)
+        @test ion.charge.val == T(2)
+        @test ion.radius == T(1.5)
+        @test ion.params == defaultopt(BornIon{T})
+
+        params = Option(T[1, 2, 3, 4]...)
+        @test BornIon(T(2), T(1.5), params).params == params
+    end
+
+    ion = BornIon(2.0, 1.5)
+    @test repr(ion) ==
+        "$(typeof(ion))(charge = $(repr(ion.charge)), radius = 1.5)"
+    @test repr(MIME"text/plain"(), ion) == repr(ion)
 end
 
 @testset "Model" begin

@@ -469,3 +469,42 @@ end
             T(NESSie.ec / NESSie.ε0 / 4π) / 2 * (1 / p.ε∞ - 1 / p.εΩ) rtol=1e-4
     end
 end
+
+@testset "potentials (superposition)" begin
+    for T in testtypes, M in xie_model_types
+        charges = [Charge(T[0.5, 0.3, -0.2, 0.7]...), Charge(T[-0.4, 0.6, 0.1, -0.3]...)]
+        xie  = M(unscaled_xiesphere(T(2), charges), 15)
+        xie1 = M(unscaled_xiesphere(T(2), charges[1:1]), 15)
+        xie2 = M(unscaled_xiesphere(T(2), charges[2:2]), 15)
+
+        for ξ in (T[0.3, -0.5, 1.1], T[0, 0, 0], T[1.5, 2.0, -0.8], T[0, 0, 5])
+            @test rfpotential(ξ, xie) ≈ rfpotential(ξ, xie1) + rfpotential(ξ, xie2) rtol=1e-4
+            @test espotential(ξ, xie) ≈ espotential(ξ, xie1) + espotential(ξ, xie2) rtol=1e-4
+        end
+    end
+end
+
+@testset "potentials (rotation invariance)" begin
+    for T in testtypes, M in xie_model_types
+        R = T[0 -1 0; 1 0 0; 0 0 1]  # rotation by 90° about the z axis
+        charges = [Charge(T[0.5, 0.3, -0.2, 0.7]...), Charge(T[-0.4, 0.6, 0.1, -0.3]...)]
+        xie  = M(unscaled_xiesphere(T(2), charges), 15)
+        xieR = M(unscaled_xiesphere(T(2), [Charge(R * q.pos, q.val) for q in charges]), 15)
+
+        for ξ in (T[0.3, -0.5, 1.1], T[1.5, 2.0, -0.8])
+            @test espotential(ξ, xie) ≈ espotential(R * ξ, xieR) rtol=1e-4
+        end
+    end
+end
+
+@testset "show" begin
+    xie = XieSphere(2.0, [Charge(0.0, 0.0, 0.0, 1.0), Charge(1.0, 0.0, 0.0, -1.0)])
+    @test repr(xie) == "$(typeof(xie))(charges = 2, radius = 2.0)"
+    @test repr(MIME"text/plain"(), xie) == repr(xie)
+
+    for M in xie_model_types
+        model = M(xie, 5)
+        @test repr(model) == "$(typeof(model))(charges = 2, radius = 2.0, len = 5)"
+        @test repr(MIME"text/plain"(), model) == repr(model)
+    end
+end
