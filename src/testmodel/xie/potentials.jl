@@ -223,43 +223,21 @@ function _rfpotential_Ω(
     ξ::Vector{T},
     xie::XieTestModel{T}
 ) where T
-    a  = xie.radius
-    λ  = xie.params.λ
-    εΩ = xie.params.εΩ
-    εΣ = xie.params.εΣ
-    ε∞ = _ε∞(xie)
     M₃ = xie.M₃
     r  = _norm(ξ)
 
     φ = zero(T)
     for (qi, q) in enumerate(xie.charges)   # Eq. (17a)
 
-        # if q is close to the origin, all coefficients for n > 0 vanish (r^n = 0), and
-        # the angle between ξ and q.pos is undefined; use only the first term instead
-        if _norm(q.pos) < 1e-10 && xie isa NonlocalXieModel2
+        # if ξ or q is close to the origin, all terms for n > 0 vanish (r^n = 0 or all
+        # coefficients for n > 0 vanish) and the angle between ξ and q.pos is undefined;
+        # use only the first term instead
+        if r < T(1e-10) || _norm(q.pos) < T(1e-10)
             φ += M₃[1, qi] * q.val
-            continue
-        end
-
-        # if q is close to the origin, compute the nonlocal Born potential of the first
-        # nonlocal test model (or, with ε∞ = εΣ, the local Born potential)
-        # Note: this test model uses a different definition than our Born implementation
-        # https://doi.org/10.4208/cicp.170811.211011s
-        if _norm(q.pos) < 1e-10
-            _term1 = (a * εΣ + λ * (εΩ - εΣ) * sinh(a / λ)) / (
-                (a * √(ε∞ * εΣ) + λ * (ε∞ - εΣ)) * sinh(a / λ) + a * εΣ * cosh(a / λ)
-            )
-            _term2 = (εΩ - εΣ - (ε∞ - εΣ) * _term1) / a / εΣ
-            φ += q.val / T(4π) / εΩ * _term2
             continue
         end
 
         # otherwise, use Eq. (18)/(38a)
-        # if ξ is close to the origin, all terms for n > 0 become negligible
-        if r < T(1e-10)
-            φ += M₃[1, qi] * q.val
-            continue
-        end
 
         P = legendre(xie.len, _cos(ξ, q.pos, r))
         φj = zero(T)
@@ -302,37 +280,23 @@ function _espotential_Σ(
     xie::XieTestModel{T};
     tolerance::T = T(1e-10)
 ) where T
-    a  = xie.radius
     λ  = xie.params.λ
-    εΩ = xie.params.εΩ
     εΣ = xie.params.εΣ
     ε∞ = _ε∞(xie)
     M₁ = xie.M₁
     M₂ = xie.M₂
     κ  = λ \ √(εΣ/ε∞)
-    r  = _norm(ξ)
+    r  = max(_norm(ξ), tolerance)
 
     kᵣ = spherical_besselk(xie.len, κ * r)
 
     φ = zero(T)
     for (qi, q) in enumerate(xie.charges)   # Eq. (17a)
 
-        # if q is close to the origin, all coefficients for n > 0 vanish (r^n = 0), and
-        # the angle between ξ and q.pos is undefined; use only the first term instead
-        if _norm(q.pos) < 1e-10 && xie isa NonlocalXieModel2
+        # if q is close to the origin, all coefficients for n > 0 vanish and the angle
+        # between ξ and q.pos is undefined; use only the first term instead
+        if _norm(q.pos) < T(1e-10)
             φ += ((ε∞ - εΣ)/ε∞ * M₂[1, qi] * kᵣ(0) + M₁[1, qi] / r) * q.val
-            continue
-        end
-
-        # if q is close to the origin, compute the nonlocal Born potential of the first
-        # nonlocal test model (or, with ε∞ = εΣ, the local Born potential)
-        # Note: this test model uses a different definition than our Born implementation
-        # https://doi.org/10.4208/cicp.170811.211011s
-        if _norm(q.pos) < 1e-10
-            _term1 = exp(κ * a) * (εΣ - ε∞)/εΩ * (a * εΣ + λ * (εΩ - εΣ) * sinh(a / λ))
-            _term2 = (a * √(ε∞ * εΣ) + λ *(ε∞ - εΣ)) * sinh(a / λ) + a * εΣ * cosh(a / λ)
-            _term3 = _term1 / _term2 * exp(-κ * r)
-            φ += (1 + _term3) / εΣ * q.val / T(4π) / max(r, tolerance)
             continue
         end
 

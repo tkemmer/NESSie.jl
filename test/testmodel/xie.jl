@@ -390,7 +390,7 @@ end
         ξΩ = T[0.3, -0.5, 1.1]
         ξΣ = T[1.5, 2.0, -0.8]
 
-        # closed-form solutions vs. series for a slightly off-center charge
+        # first term vs. full series for a slightly off-center charge
         for M in xie_model_types
             xie0 = M(unscaled_xiesphere(T(2), [Charge(T[0, 0, 0, 1]...)], params), 15)
             xieε = M(unscaled_xiesphere(T(2), [Charge(T[1e-4, 0, 0, 1]...)], params), 15)
@@ -398,5 +398,74 @@ end
             @test rfpotential(:Ω, zeros(T, 3), xie0) ≈ rfpotential(:Ω, zeros(T, 3), xieε) rtol=1e-3
             @test espotential(:Σ, ξΣ, xie0) ≈ espotential(:Σ, ξΣ, xieε) rtol=1e-3
         end
+    end
+end
+
+#=
+    Closed-form solutions for a unit point charge at the origin of a Xie test model sphere
+    with radius a, corresponding to the n = 0 terms of the series expansions:
+
+        φ*_Ω   = 1/(4π ε0 a) ⋅ ((1 + R)/εΣ - 1/εΩ)
+        φ_Σ(r) = 1/(4π ε0 εΣ r) ⋅ (1 + R exp(-κ (r - a)))
+
+    with κ = √(εΣ/ε∞)/λ, x = a/λ, ν = κa, D = εΣ (x - tanh x) + ε∞ (1 + ν) tanh x, and the
+    model-specific coefficient R:
+
+        LocalXieModel:     R = 0
+        NonlocalXieModel1: R = (εΣ - ε∞)/εΩ ⋅ (εΣ x/cosh x + (εΩ - εΣ) tanh x)/D  [Xie16, (18), (20)]
+        NonlocalXieModel2: R = (εΣ - ε∞) tanh x / D                              [Xie16, (38), (39)]
+=#
+centered_charge_coefficient(::LocalXieModel{T}) where T = zero(T)
+
+function centered_charge_coefficient(
+    xie::Union{NonlocalXieModel1{T}, NonlocalXieModel2{T}}
+) where T
+    (; εΩ, εΣ, ε∞, λ) = xie.params
+    x = xie.radius / λ
+    ν = x * √(εΣ / ε∞)
+    t = tanh(x)
+    D = εΣ * (x - t) + ε∞ * (1 + ν) * t
+    xie isa NonlocalXieModel1 ?
+        (εΣ - ε∞) / εΩ * (εΣ * x / cosh(x) + (εΩ - εΣ) * t) / D :
+        (εΣ - ε∞) * t / D
+end
+
+function centered_charge_rfpotential_Ω(xie::XieTestModel{T}) where T
+    (; εΩ, εΣ) = xie.params
+    R = centered_charge_coefficient(xie)
+    T(NESSie.ec / NESSie.ε0 / 4π) / xie.radius * ((1 + R) / εΣ - 1 / εΩ)
+end
+
+function centered_charge_espotential_Σ(ξ::Vector{T}, xie::XieTestModel{T}) where T
+    (; εΣ, ε∞, λ) = xie.params
+    R = centered_charge_coefficient(xie)
+    κ = √(εΣ / ε∞) / λ
+    r = norm(ξ)
+    T(NESSie.ec / NESSie.ε0 / 4π) / (εΣ * r) * (1 + R * exp(-κ * (r - xie.radius)))
+end
+
+@testset "potentials (centered charge, closed form)" begin
+    for T in testtypes, M in xie_model_types, (εΩ, λ) in ((1, 20), (2, 2), (4, 1e6))
+        p   = Option(T(εΩ), T(78), T(1.8), T(λ))
+        xie = M(unscaled_xiesphere(T(2), [Charge(T[0, 0, 0, 1]...)], p), 15)
+
+        for ξ in (T[0, 0, 0], T[0.3, -0.5, 1.1], T[0, 0, 2])
+            @test rfpotential(:Ω, ξ, xie) ≈ centered_charge_rfpotential_Ω(xie) rtol=1e-4
+        end
+        for ξ in (T[0, 0, 2], T[1.5, 2.0, -0.8], T[0, 0, 5])
+            @test espotential(:Σ, ξ, xie) ≈ centered_charge_espotential_Σ(ξ, xie) rtol=1e-4
+        end
+
+        # observation points at the origin are clamped to the given tolerance
+        @test isfinite(espotential(:Σ, zeros(T, 3), xie))
+        @test isfinite(rfpotential(:Σ, zeros(T, 3), xie))
+    end
+
+    # limits λ → ∞ (ε∞) for the nonlocal models
+    for T in testtypes, M in (NonlocalXieModel1, NonlocalXieModel2)
+        p   = Option(T(1), T(78), T(1.8), T(1e6))
+        xie = M(unscaled_xiesphere(T(2), [Charge(T[0, 0, 0, 1]...)], p), 15)
+        @test rfpotential(:Ω, T[0.3, -0.5, 1.1], xie) ≈
+            T(NESSie.ec / NESSie.ε0 / 4π) / 2 * (1 / p.ε∞ - 1 / p.εΩ) rtol=1e-4
     end
 end
