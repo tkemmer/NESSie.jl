@@ -22,6 +22,22 @@ using NESSie.TestModel
     end
 end
 
+@testset "obspoints_line" begin
+    for T in testtypes
+        u = T[0, 0, 0]
+        v = T[2, 2, 2]
+        @test (@test_deprecated obspoints_line(u, v, 3)) == LinRange(u, v, 3)
+    end
+end
+
+@testset "meshunion" begin
+    for T in testtypes
+        nodes = Vector{T}[[0, 0, 0], [1, 0, 0], [0, 1, 0], [0, 0, 1]]
+        model = Model(nodes, [Tetrahedron(nodes...)])
+        @test (@test_deprecated meshunion(model, model)) isa Model{T, Tetrahedron{T}}
+    end
+end
+
 @testset "file name-based writers" begin
     for T in testtypes
         nodes = Vector{T}[[0, 0, 0], [1, 0, 0], [0, 1, 0], [0, 0, 1]]
