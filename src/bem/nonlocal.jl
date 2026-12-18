@@ -210,7 +210,7 @@ end
 function LinearAlgebra.diag(A::NonlocalSystemMatrix{T}, k::Int = 0) where T
     k != 0 && error("diag not defined for k != 0 on ", typeof(A))
     σ  = T(2π) .* ones(T, size(A.K, 1))
-    [σ .- diag(A.Ky); diag(A.V); σ]
+    [σ .- diag(A.Ky); .-diag(A.V); σ]
 end
 
 function Base.:*(

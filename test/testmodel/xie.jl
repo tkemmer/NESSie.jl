@@ -1,4 +1,5 @@
 using NESSie.TestModel
+using LinearAlgebra: norm
 
 @testset "XieSphere" begin
     using NESSie.TestModel: scalemodel
@@ -177,3 +178,62 @@ end
 @test_skip NonlocalXieModel2
 @test_skip _xie_coefficients
 @test_skip espotential
+
+#=
+    Utility function to create a Xie sphere with the given charges *without* translating
+    and rescaling them (cf. `scalemodel`).
+=#
+function unscaled_xiesphere(
+    radius::T,
+    charges::Vector{Charge{T}},
+    params::Option{T} = defaultopt(T)
+) where T
+    model = XieSphere(radius, [Charge(T[0, 0, 0, 1]...)], params)
+    model.charges = charges
+    model
+end
+
+const xie_model_types = (LocalXieModel, NonlocalXieModel1, NonlocalXieModel2)
+
+@testset "potentials (interface continuity)" begin
+    for T in testtypes, M in xie_model_types
+        charges = [Charge(T[0.5, 0.3, -0.2, 0.7]...), Charge(T[-0.4, 0.6, 0.1, -0.3]...)]
+        xie = M(unscaled_xiesphere(T(2), charges), 15)
+
+        for d in (T[0, 1, 0], T[1, 1, 1], T[0.2, -0.7, 0.4], T[0, 0, -1])
+            ξΓ = T(2) .* d ./ norm(d)
+            @test espotential(:Ω, ξΓ, xie) ≈ espotential(:Σ, ξΓ, xie) rtol=1e-4
+        end
+    end
+end
+
+@testset "potentials (local Born ion)" begin
+    for T in testtypes
+        params = defaultopt(BornIon{T})
+        ion = BornIon(one(T), T(2), params)
+        ξΩ = T[0.3, -0.5, 1.1]
+        ξΣ = T[1.5, 2.0, -0.8]
+
+        xie = LocalXieModel(unscaled_xiesphere(T(2), [Charge(T[0, 0, 0, 1]...)], params), 15)
+        @test rfpotential(:Ω, ξΩ, xie) ≈ rfpotential(:Ω, LocalES, ξΩ, ion) rtol=1e-5
+        @test espotential(:Ω, ξΩ, xie) ≈ espotential(:Ω, LocalES, ξΩ, ion) rtol=1e-5
+        @test espotential(:Σ, ξΣ, xie) ≈ espotential(:Σ, LocalES, ξΣ, ion) rtol=1e-5
+    end
+end
+
+@testset "potentials (centered charge)" begin
+    for T in testtypes
+        params = defaultopt(BornIon{T})
+        ξΩ = T[0.3, -0.5, 1.1]
+        ξΣ = T[1.5, 2.0, -0.8]
+
+        # closed-form solutions vs. series for a slightly off-center charge
+        for M in xie_model_types
+            xie0 = M(unscaled_xiesphere(T(2), [Charge(T[0, 0, 0, 1]...)], params), 15)
+            xieε = M(unscaled_xiesphere(T(2), [Charge(T[1e-4, 0, 0, 1]...)], params), 15)
+            @test rfpotential(:Ω, ξΩ, xie0) ≈ rfpotential(:Ω, ξΩ, xieε) rtol=1e-3
+            @test rfpotential(:Ω, zeros(T, 3), xie0) ≈ rfpotential(:Ω, zeros(T, 3), xieε) rtol=1e-3
+            @test espotential(:Σ, ξΣ, xie0) ≈ espotential(:Σ, ξΣ, xieε) rtol=1e-3
+        end
+    end
+end
