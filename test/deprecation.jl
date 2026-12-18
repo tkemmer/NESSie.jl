@@ -1,31 +1,6 @@
 using NESSie: _molpotential, _molpotential_dn
 using NESSie.TestModel
 
-const mcsf_content = """
-mcsf_begin=1;
-
-    dim = 3;
-    dimii = 3;
-vertices = 4;
-simplices = 2;
-vert=[
-%------------------------------------------------------------------------------
-%  Node-ID  Chrt        X-Coordinate        Y-coordinate        Z-coordinate
-%---------  ----     ----------------     ----------------     ----------------
-        0    2      0.0000000000e+00     0.0000000000e+00     0.0000000000e+00
-        1    2      1.0000000000e+00     0.0000000000e+00     0.0000000000e+00
-        2    2      0.0000000000e+00     1.0000000000e+00     0.0000000000e+00
-        3    2      0.0000000000e+00     0.0000000000e+00     1.0000000000e+00
-];
-simp=[
-%------------------------------------------------------------------------------------------
-%  Simp-ID Grp    Mat          Face-Types                      Vertex-Numbers
-%--------- ---    ---    ---------------------  -------------------------------------------
-        0  0      0      0     0     0     0           0          1          2          3
-        1  0      1      0     0     0     0           3          2          1          0
-];
-mcsf_end=1;"""
-
 @testset "molecular potentials" begin
     for T in testtypes
         nodes = Vector{T}[[0, 0, 0], [1, 0, 0], [0, 1, 0]]
@@ -56,9 +31,7 @@ end
         )
         volume = Model(nodes, [Tetrahedron(nodes...)])
 
-        mktempdir() do dir
-            fname = joinpath(dir, "out")
-
+        mktemp() do fname, _
             @test_deprecated Format.writexml3d_json(fname, surface)
             @test strip(read(fname, String)) ==
                 readback(fh -> Format.writexml3d_json(fh, surface))
@@ -80,21 +53,18 @@ end
 
 @testset "readmcsf (file name)" begin
     for T in testtypes
-        mktempdir() do dir
-            fname = joinpath(dir, "model.mcsf")
-            write(fname, mcsf_content)
+        fname = nessie_data_path("test/simple.mcsf")
 
-            model = @test_deprecated Format.readmcsf(fname, T)
-            @test model isa Model{T, Tetrahedron{T}}
-            @test length(model.nodes) == 4
-            @test length(model.elements) == 2
-            @test model == open(fh -> Format.readmcsf(fh, T), fname)
+        model = @test_deprecated Format.readmcsf(fname, T)
+        @test model isa Model{T, Tetrahedron{T}}
+        @test length(model.nodes) == 4
+        @test length(model.elements) == 2
+        @test model == open(fh -> Format.readmcsf(fh, T), fname)
 
-            model = @test_deprecated Format.readmcsf(fname, fname, T)
-            @test model isa Model{T, Tetrahedron{T}}
-            @test length(model.nodes) == 4
-            @test length(model.elements) == 4
-        end
+        model = @test_deprecated Format.readmcsf(fname, fname, T)
+        @test model isa Model{T, Tetrahedron{T}}
+        @test length(model.nodes) == 4
+        @test length(model.elements) == 4
     end
 end
 

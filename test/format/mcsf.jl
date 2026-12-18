@@ -1,34 +1,7 @@
-testfiles = ((mktemp()..., (0,0)), # empty file
-            (mktemp()..., (4,2))) # dummy file
-write(testfiles[2][2], """
-mcsf_begin=1;
-
-    dim = 3;
-    dimii = 3;
-vertices = 4;
-simplices = 2;
-vert=[
-%------------------------------------------------------------------------------
-%  Node-ID  Chrt        X-Coordinate        Y-coordinate        Z-coordinate
-%---------  ----     ----------------     ----------------     ----------------
-        0    2      0.0000000000e+00     0.0000000000e+00     0.0000000000e+00
-        1    2      1.0000000000e+00     0.0000000000e+00     0.0000000000e+00
-        2    2      0.0000000000e+00     1.0000000000e+00     0.0000000000e+00
-        3    2      0.0000000000e+00     0.0000000000e+00     1.0000000000e+00
-];
-simp=[
-%------------------------------------------------------------------------------------------
-%  Simp-ID Grp    Mat          Face-Types                      Vertex-Numbers
-%--------- ---    ---    ---------------------  -------------------------------------------
-        0  0      0      0     0     0     0           0          1          2          3
-        1  0      1      0     0     0     0           3          2          1          0
-];
-mcsf_end=1;""")
-
 @testset "readmcsf" begin
-    try
-        for (fname, fh, len) in testfiles, fn in ("single", "bulk"), T in testtypes
-            seekstart(fh)
+    testfiles = (("test/empty", (0, 0)), ("test/simple.mcsf", (4, 2)))
+    for (fname, len) in testfiles, fn in ("single", "bulk"), T in testtypes
+        open(nessie_data_path(fname)) do fh
             nodes = (); elements = ()
             if fn == "single"
                 # check single methods
@@ -47,7 +20,7 @@ mcsf_end=1;""")
             @test length(elements) == len[2]
 
             # check content
-            if fname == testfiles[2][1]
+            if fname == "test/simple.mcsf"
                 @test nodes[1] == T[0, 0, 0]
                 @test nodes[2] == T[1, 0, 0]
                 @test nodes[3] == T[0, 1, 0]
@@ -62,7 +35,5 @@ mcsf_end=1;""")
                 @test elements[2].v4 === nodes[1]
             end
         end
-    finally
-        [begin close(fh); rm(fn); end for (fn, fh, _) in testfiles]
     end
 end

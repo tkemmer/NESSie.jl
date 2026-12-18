@@ -37,16 +37,12 @@ end
     for T in testtypes
         # empty system
         model = Model{T, Triangle{T}}()
-        (fname, fh) = mktemp()
-        try
+        mktemp() do _, fh
             Format.writestl(fh, model)
-            seek(fh, 0)
+            seekstart(fh)
             @test [read(fh, UInt8) for _ in 1:80] ≈ zeros(Float32, 80)
             @test read(fh, UInt32) == 0
             @test_throws EOFError read(fh, UInt8)
-        finally
-            close(fh)
-            rm(fname)
         end
 
         # small system
@@ -58,10 +54,9 @@ end
                 Triangle(nodes[1], nodes[4], nodes[2])
             ]
         )
-        (fname, fh) = mktemp()
-        try
+        mktemp() do _, fh
             Format.writestl(fh, model)
-            seek(fh, 0)
+            seekstart(fh)
             @test [read(fh, UInt8) for _ in 1:80] ≈ zeros(Float32, 80)
             @test read(fh, UInt32) == 2
             for elem in model.elements
@@ -72,9 +67,6 @@ end
                 @test read(fh, UInt16) == zero(UInt16)
             end
             @test_throws EOFError read(fh, UInt8)
-        finally
-            close(fh)
-            rm(fname)
         end
     end
 end
