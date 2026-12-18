@@ -54,22 +54,21 @@ end
 @testset "_seek" begin
     using NESSie: _seek
 
-    fname, fh = mktemp()
-    write(fh, "Lorem\nipsum\ndolor\nsit\namet.\n")
-    seekstart(fh)
-    _seek(fh, "Foo")
-    @test eof(fh)
-    seekstart(fh)
-    _seek(fh, "Foo", false)
-    @test eof(fh)
-    seekstart(fh)
-    _seek(fh, "dolor")
-    @test readline(fh) == "sit"
-    seekstart(fh)
-    _seek(fh, "dolor", false)
-    @test readline(fh) == "dolor"
-    close(fh)
-    rm(fname)
+    mktemp() do _, fh
+        write(fh, "Lorem\nipsum\ndolor\nsit\namet.\n")
+        seekstart(fh)
+        _seek(fh, "Foo")
+        @test eof(fh)
+        seekstart(fh)
+        _seek(fh, "Foo", false)
+        @test eof(fh)
+        seekstart(fh)
+        _seek(fh, "dolor")
+        @test readline(fh) == "sit"
+        seekstart(fh)
+        _seek(fh, "dolor", false)
+        @test readline(fh) == "dolor"
+    end
 end
 
 @testset "distance" begin

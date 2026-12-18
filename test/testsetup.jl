@@ -12,13 +12,9 @@ const testtypes = (Float64, Float32)
     @return String
 =#
 function readback(f::Function)
-    (fname, fh) = mktemp()
-    try
+    mktemp() do _, fh
         f(fh)
-        seek(fh, 0)
-        return strip(join(readlines(fh), "\n"))
-    finally
-        close(fh)
-        rm(fname)
+        seekstart(fh)
+        strip(join(readlines(fh), "\n"))
     end
 end
