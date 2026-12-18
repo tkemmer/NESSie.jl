@@ -1,4 +1,5 @@
 using NESSie: _molpotential, _molpotential_dn
+using NESSie.BEM
 using NESSie.TestModel
 
 @testset "molecular potentials" begin
@@ -35,6 +36,22 @@ end
         nodes = Vector{T}[[0, 0, 0], [1, 0, 0], [0, 1, 0], [0, 0, 1]]
         model = Model(nodes, [Tetrahedron(nodes...)])
         @test (@test_deprecated meshunion(model, model)) isa Model{T, Tetrahedron{T}}
+    end
+end
+
+@testset "BEM solver and potentials" begin
+    for T in testtypes, lt in (LocalES, NonlocalES)
+        ion = bornion("Na", T)
+        model = Model(ion)
+        bem = solve(lt, model)
+        ξΩ = T[0, 0, ion.radius / 2]
+        ξΓ = T[0, 0, ion.radius]
+        ξΣ = T[0, 0, 2ion.radius]
+
+        @test (@test_deprecated solve_implicit(lt, model)) == bem
+        @test (@test_deprecated φΩ(ξΩ, bem)) == espotential(:Ω, ξΩ, bem)
+        @test (@test_deprecated φΓ(ξΓ, bem)) == espotential(:Γ, ξΓ, bem)
+        @test (@test_deprecated φΣ(ξΣ, bem)) == espotential(:Σ, ξΣ, bem)
     end
 end
 
