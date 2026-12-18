@@ -101,6 +101,29 @@ end
     end
 end
 
+@testset "IOStream-based writers and readers" begin
+    for T in testtypes
+        nodes = Vector{T}[[0, 0, 0], [1, 0, 0], [0, 1, 0], [0, 0, 1]]
+        surface = Model(
+            nodes,
+            Triangle{T}[Triangle(nodes[1], nodes[2], nodes[3]), Triangle(nodes[1], nodes[2], nodes[4])]
+        )
+        volume = Model(nodes, [Tetrahedron(nodes...)])
+
+        @test_deprecated readback(fh -> Format.writexml3d_json(fh, surface))
+        @test_deprecated readback(fh -> Format.writexml3d_json(fh, nodes))
+        @test_deprecated readback(fh -> Format.writexml3d_xml(fh, nodes))
+        @test_deprecated readback(fh -> Format.writeskel(fh, surface))
+        @test_deprecated readback(fh -> Format.writevtk(fh, surface))
+        @test_deprecated readback(fh -> Format.writevtk(fh, volume))
+
+        model = open(nessie_data_path("test/simple.mcsf")) do fh
+            @test_deprecated Format.readmcsf(fh, T)
+        end
+        @test model isa Model{T, Tetrahedron{T}}
+    end
+end
+
 @testset "Born ion potentials" begin
     for T in testtypes, lt in (LocalES, NonlocalES)
         ion = bornion("Na", T)
