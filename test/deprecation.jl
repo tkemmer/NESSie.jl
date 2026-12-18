@@ -124,6 +124,24 @@ end
     end
 end
 
+@testset "Radon potentials" begin
+    using NESSie.Radon: _regularyukawapot
+
+    for T in testtypes
+        x = ones(T, 3)
+        ξ = -ones(T, 3)
+        normal = T[0, 0, 1]
+        yuk = T(7)
+
+        @test (@test_deprecated NESSie.Radon.regularyukawapot(x, ξ, yuk)) ==
+            _regularyukawapot(SingleLayer, x, ξ, yuk)
+        @test (@test_deprecated NESSie.Radon.regularyukawapot(x, ξ, yuk, normal)) ==
+            _regularyukawapot(SingleLayer, x, ξ, yuk, normal)
+        @test (@test_deprecated NESSie.Radon.∂ₙregularyukawapot(x, ξ, yuk, normal)) ==
+            _regularyukawapot(DoubleLayer, x, ξ, yuk, normal)
+    end
+end
+
 @testset "Born ion potentials" begin
     for T in testtypes, lt in (LocalES, NonlocalES)
         ion = bornion("Na", T)
