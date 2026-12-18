@@ -142,6 +142,20 @@ end
     end
 end
 
+@testset "Rjasanow potentials" begin
+    using NESSie.Rjasanow: _laplacepot
+
+    for T in testtypes
+        elem = Triangle(T[0, 0, 0], T[0, 1, 0], T[0, 0, 1])
+        ξ = T[0, -1, 0]
+
+        for ptype in (SingleLayer, DoubleLayer)
+            @test (@test_deprecated NESSie.Rjasanow.laplacepot(ptype, ξ, elem, zero(T))) ==
+                _laplacepot(ptype, ξ, elem, zero(T))
+        end
+    end
+end
+
 @testset "Born ion potentials" begin
     for T in testtypes, lt in (LocalES, NonlocalES)
         ion = bornion("Na", T)
