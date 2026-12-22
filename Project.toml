@@ -57,7 +57,8 @@ julia = "1.10"
 Aqua = "4c88cf16-eb10-579e-8560-4a9242c79595"
 FillArrays = "1a297f60-69ca-5386-bcde-b61e274b549b"
 ParallelTestRunner = "d3525ed8-44d0-4b2c-a655-542cee43accc"
+SciMLBase = "0bca4576-84f4-4d90-8ffe-ffa030f20462"
 Test = "8dfed614-e22c-5e08-85e1-65c5234f0b40"
 
 [targets]
-test = ["Aqua", "FillArrays", "ParallelTestRunner", "Test"]
+test = ["Aqua", "FillArrays", "ParallelTestRunner", "SciMLBase", "Test"]
