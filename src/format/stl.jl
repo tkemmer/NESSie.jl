@@ -22,8 +22,8 @@ Reads the model using a file name rather than an `IO` object.
 """
 function readstl(
     stream::IO,
-          ::Type{T}=Float64
-    ) where T
+    ::Type{T}=Float64
+) where T
     # skip header
     skip(stream, 80)
     # read number of triangles
@@ -53,7 +53,7 @@ end
 
 @inline function readstl(
     fname::AbstractString,
-         ::Type{T}=Float64
+    ::Type{T}=Float64
 ) where T
     open(fh -> readstl(fh, T), fname)
 end
@@ -79,7 +79,7 @@ Creates the STL file by name rather than `IO` object.
 """
 function writestl(
     stream::IO,
-    model ::Model{T, Triangle{T}}
+    model::Model{T, Triangle{T}}
 ) where T
     # header (empty)
     write(stream, zeros(UInt8, 80))

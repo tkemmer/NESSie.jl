@@ -17,9 +17,9 @@ Reads a charge model from the given PQR file.
 Reads the charge model using a file name rather than an `IO` object.
 """
 function readpqr(
-        stream::IO,
-              ::Type{T}=Float64
-    ) where T <: AbstractFloat
+    stream::IO,
+    ::Type{T}=Float64
+) where T <: AbstractFloat
     charges = Charge{T}[]
     for line in eachline(stream)
         startswith(line, "ATOM") || continue # skip remarks and water molecules
@@ -31,8 +31,8 @@ function readpqr(
 end
 
 @inline function readpqr(
-        fname::AbstractString,
-             ::Type{T}=Float64
-    ) where T
+    fname::AbstractString,
+    ::Type{T}=Float64
+) where T
     open(fh -> readpqr(fh, T), fname)
 end

@@ -97,7 +97,7 @@ Computes the full local or nonlocal cauchy data on the surface of the biomolecul
 [`LocalBEMResult{T, Triangle{T}}`](@ref) or [`NonlocalBEMResult{T, Triangle{T}}`](@ref)
 """
 function _solve_explicit(
-         ::Type{LocalES},
+    ::Type{LocalES},
     model::Model{T, Triangle{T}}
 ) where T
     # observation points ξ
@@ -180,7 +180,7 @@ Implicit representation of the first local BEM system matrix.
 """
 struct LocalSystemMatrix{T} <: AbstractArray{T, 2}
     """Potential matrix `K`"""
-    K     ::InteractionMatrix{T, Vector{T}, Triangle{T}, Kfun{T}}
+    K::InteractionMatrix{T, Vector{T}, Triangle{T}, Kfun{T}}
     """System constants"""
     params::Option{T}
 end
@@ -226,7 +226,7 @@ Computes the full local or nonlocal cauchy data on the surface of the biomolecul
 [`LocalBEMResult{T, Triangle{T}}`](@ref) or [`NonlocalBEMResult{T, Triangle{T}}`](@ref)
 """
 function _solve_implicit(
-         ::Type{LocalES},
+    ::Type{LocalES},
     model::Model{T, Triangle{T}};
     kwargs...
 ) where T

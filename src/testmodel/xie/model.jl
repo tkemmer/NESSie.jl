@@ -33,18 +33,18 @@ the results to the reference.
     params::Option{T}
 
     XieSphere{T}(
-        radius ::T,
+        radius::T,
         charges::Vector{Charge{T}},
-        params ::Option{T} = defaultopt(T);
-        compat ::Bool = false
+        params::Option{T} = defaultopt(T);
+        compat::Bool = false
     ) where T = new(radius, scalemodel(charges, radius, compat=compat), params)
 end
 
 @inline XieSphere(
-    radius ::T,
+    radius::T,
     charges::Vector{Charge{T}},
-    params ::Option{T} = defaultopt(T);
-    compat ::Bool = false
+    params::Option{T} = defaultopt(T);
+    compat::Bool = false
 ) where T = XieSphere{T}(radius, charges, params, compat=compat)
 
 @inline function Base.show(io::IO, ::MIME"text/plain", xie::XieSphere)
@@ -151,10 +151,10 @@ be located at 80% `radius` distance from the origin.
 [`Vector{Charge{T}}`](@ref Charge)
 """
 function scalemodel(
-        charges::Vector{Charge{T}},
-        radius ::T;
-        compat ::Bool               = false
-    ) where T
+    charges::Vector{Charge{T}},
+    radius::T;
+    compat::Bool = false
+) where T
     # center model
     cpos   = sum.(extrema(q.pos[i] for q in charges) for i in 1:3)/2
     newpos = [q.pos .- cpos for q in charges]

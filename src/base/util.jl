@@ -63,9 +63,9 @@ julia> _pluseye!(m, 2.0)
 ```
 """
 @inline function _pluseye!(
-        m::AbstractMatrix{T},
-        α::T=one(T)
-    ) where T
+    m::AbstractMatrix{T},
+    α::T=one(T)
+) where T
     @inbounds for i in 1:min(size(m)...)
         m[i, i] += α
     end
@@ -137,11 +137,11 @@ and `vnorm`, respectively.
 `T`
 """
 @inline function _cos(
-        u    ::AbstractVector{T},
-        v    ::AbstractVector{T},
-        unorm::T=_norm(u),
-        vnorm::T=_norm(v)
-    ) where T
+    u::AbstractVector{T},
+    v::AbstractVector{T},
+    unorm::T=_norm(u),
+    vnorm::T=_norm(v)
+) where T
     _dot(u, v) / (unorm * vnorm)
 end
 
@@ -183,10 +183,10 @@ same orientation, ``0`` if at least one of the vectors is zero, and ``-1`` other
 `T`
 """
 @inline function _sign(
-        u::AbstractVector{T},
-        v::AbstractVector{T},
-        n::AbstractVector{T}
-    ) where T
+    u::AbstractVector{T},
+    v::AbstractVector{T},
+    n::AbstractVector{T}
+) where T
     # Devectorized version of sign((u1 × u2) ⋅ normal)
     sign(
         (u[2]*v[3] - u[3]*v[2]) * n[1] +
@@ -229,10 +229,10 @@ Devectorized computation of `(u-v)⋅n`.
 `T`
 """
 @inline function ddot(
-        u::AbstractVector{T},
-        v::AbstractVector{T},
-        n::AbstractVector{T}
-    ) where T
+    u::AbstractVector{T},
+    v::AbstractVector{T},
+    n::AbstractVector{T}
+) where T
     (u[1] - v[1]) * n[1] + (u[2] - v[2]) * n[2] + (u[3] - v[3]) * n[3]
 end
 
@@ -313,9 +313,9 @@ and `b` (`a`).
 """
 function observation_grid(
     origin::AbstractVector{T},
-    a     ::AbstractVector{T},
-    b     ::AbstractVector{T},
-    dims  ::NTuple{2, Int}
+    a::AbstractVector{T},
+    b::AbstractVector{T},
+    dims::NTuple{2, Int}
 ) where T
     u = a .- origin
     v = b .- origin
@@ -538,16 +538,16 @@ end
 const _axpy! = BLAS.axpy!
 
 @inline _gemv!(
-    α   ::T,
-    m   ::AbstractMatrix{T},
-    v   ::AbstractVector{T},
-    β   ::T,
+    α::T,
+    m::AbstractMatrix{T},
+    v::AbstractVector{T},
+    β::T,
     dest::AbstractVector{T}
 ) where T = BLAS.gemv!('N', α, m, v, β, dest)
 
 @inline _gemv!(
-    α   ::T,
-    m   ::AbstractMatrix{T},
-    v   ::AbstractVector{T},
+    α::T,
+    m::AbstractMatrix{T},
+    v::AbstractVector{T},
     dest::AbstractVector{T}
 ) where T = _gemv!(α, m, v, one(T), dest)

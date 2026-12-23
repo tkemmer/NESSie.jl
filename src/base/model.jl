@@ -173,7 +173,7 @@ end
     posx::T,
     posy::T,
     posz::T,
-    val ::T
+    val::T
 ) where T = Charge{T}([posx, posy, posz], val)
 
 @inline function Base.show(io::IO, ::MIME"text/plain", charge::Charge)
@@ -205,28 +205,28 @@ as a surface model (e.g., a collection of molecule surface triangles) or as a vo
 """
 @auto_hash_equals mutable struct Model{T, E <: Element{T}}
     """mesh nodes"""
-    nodes   ::Vector{Vector{T}}
+    nodes::Vector{Vector{T}}
     """mesh elements"""
     elements::Vector{E}
     """point charges in the molecule"""
-    charges ::Vector{Charge{T}}
+    charges::Vector{Charge{T}}
     """system constants"""
-    params  ::Option{T}
+    params::Option{T}
 
     Model{T, E}(
-        nodes   ::Vector{Vector{T}} = Vector{T}[],
-        elements::Vector{E}         = E[],
-        charges ::Vector{Charge{T}} = Charge{T}[],
-        params  ::Option{T}         = defaultopt(T)
-    ) where {T, E <: Element{T}}    = new(nodes, elements, charges, params)
+        nodes::Vector{Vector{T}} = Vector{T}[],
+        elements::Vector{E} = E[],
+        charges::Vector{Charge{T}} = Charge{T}[],
+        params::Option{T} = defaultopt(T)
+    ) where {T, E <: Element{T}} = new(nodes, elements, charges, params)
 end
 
 @inline Model(
-    nodes   ::Vector{Vector{T}},
+    nodes::Vector{Vector{T}},
     elements::Vector{E},
-    charges ::Vector{Charge{T}} = Charge{T}[],
-    params  ::Option{T}         = defaultopt(T)
-) where {T, E <: Element{T}}    = Model{T, E}(nodes, elements, charges, params)
+    charges::Vector{Charge{T}} = Charge{T}[],
+    params::Option{T} = defaultopt(T)
+) where {T, E <: Element{T}} = Model{T, E}(nodes, elements, charges, params)
 
 @inline function Base.show(io::IO, ::MIME"text/plain", model::Model)
     show(io, model)

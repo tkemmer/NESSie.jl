@@ -7,9 +7,9 @@ using LightXML: XMLDocument, create_root, new_child, add_text, set_attribute
 export writexml3d_json
 
 @inline function writexml3d_json(
-        stream::IOStream,
-        model::Union{Vector{Vector{T}}, Model{T, Triangle{T}}}
-    ) where T
+    stream::IOStream,
+    model::Union{Vector{Vector{T}}, Model{T, Triangle{T}}}
+) where T
     Base.depwarn(
         "`writexml3d_json` is deprecated and will be removed in the next major version (v2.0). " *
         "Please update your code to use alternative functionality before upgrading.",
@@ -20,9 +20,9 @@ export writexml3d_json
 end
 
 @inline function writexml3d_json(
-        fname::AbstractString,
-        model::Union{Vector{Vector{T}}, Model{T, Triangle{T}}}
-    ) where T
+    fname::AbstractString,
+    model::Union{Vector{Vector{T}}, Model{T, Triangle{T}}}
+) where T
     Base.depwarn(
         "`writexml3d_json` is deprecated and will be removed in the next major version (v2.0). " *
         "Please update your code to use alternative functionality before upgrading.",
@@ -36,9 +36,9 @@ end
 export writexml3d_xml
 
 @inline function writexml3d_xml(
-        stream::IOStream,
-        nodes::Vector{Vector{T}}
-    ) where T
+    stream::IOStream,
+    nodes::Vector{Vector{T}}
+) where T
     Base.depwarn(
         "`writexml3d_xml` is deprecated and will be removed in the next major version (v2.0). " *
         "Please update your code to use alternative functionality before upgrading.",
@@ -49,9 +49,9 @@ export writexml3d_xml
 end
 
 @inline function writexml3d_xml(
-        fname::AbstractString,
-        nodes::Vector{Vector{T}}
-    ) where T
+    fname::AbstractString,
+    nodes::Vector{Vector{T}}
+) where T
     Base.depwarn(
         "`writexml3d_xml` is deprecated and will be removed in the next major version (v2.0). " *
         "Please update your code to use alternative functionality before upgrading.",
@@ -62,9 +62,9 @@ end
 end
 
 function _writexml3d_json(
-        stream::IOStream,
-        nodes ::Vector{Vector{T}}
-    ) where T
+    stream::IOStream,
+    nodes::Vector{Vector{T}}
+) where T
     JSON.json(stream, Dict(
         "format" => "xml3d-json",
         "version" => "0.4.0",
@@ -79,9 +79,9 @@ function _writexml3d_json(
 end
 
 function _writexml3d_json(
-        stream::IOStream,
-        model ::Model{T, Triangle{T}}
-    ) where T
+    stream::IOStream,
+    model::Model{T, Triangle{T}}
+) where T
     revidx = _reverseindex(model.nodes)
     JSON.json(stream, Dict(
         "format" => "xml3d-json",
@@ -113,16 +113,16 @@ function _writexml3d_json(
 end
 
 @inline function _writexml3d_json(
-        fname::AbstractString,
-        model::Union{Vector{Vector{T}},Model{T, Triangle{T}}}
-    ) where T
+    fname::AbstractString,
+    model::Union{Vector{Vector{T}},Model{T, Triangle{T}}}
+) where T
     open(fh -> writexml3d_json(fh, model), fname, "w")
 end
 
 function _writexml3d_xml(
-        stream::IOStream,
-        nodes ::Vector{Vector{T}}
-    ) where T
+    stream::IOStream,
+    nodes::Vector{Vector{T}}
+) where T
     xdoc = XMLDocument()
     xroot = create_root(xdoc, "xml3d")
     set_attribute(xroot, "xmlns", "http://www.xml3d.org/2009/xml3d")
@@ -136,9 +136,9 @@ function _writexml3d_xml(
 end
 
 @inline function _writexml3d_xml(
-        fname::AbstractString,
-        nodes::Vector{Vector{T}}
-    ) where T
+    fname::AbstractString,
+    nodes::Vector{Vector{T}}
+) where T
     open(fh -> writexml3d_xml(fh, nodes), fname, "w")
 end
 
@@ -146,9 +146,9 @@ end
 export writeskel
 
 function writeskel(
-        stream::IOStream,
-        model ::Model{T}
-    ) where T
+    stream::IOStream,
+    model::Model{T}
+) where T
     Base.depwarn(
         "`writeskel` is deprecated and will be removed in the next major version (v2.0). " *
         "Please update your code to use alternative functionality before upgrading.",
@@ -159,9 +159,9 @@ function writeskel(
 end
 
 function _writeskel(
-        stream::IOStream,
-        model ::Model{T, Triangle{T}}
-    ) where T
+    stream::IOStream,
+    model::Model{T, Triangle{T}}
+) where T
     println(stream, "SKEL")
     println(stream, "$(length(model.nodes))\t$(length(model.elements))")
     for node in model.nodes
@@ -178,9 +178,9 @@ function _writeskel(
 end
 
 function _writeskel(
-        stream::IOStream,
-        model ::Model{T, Tetrahedron{T}}
-    ) where T
+    stream::IOStream,
+    model::Model{T, Tetrahedron{T}}
+) where T
     println(stream, "SKEL")
     println(stream, "$(length(model.nodes))\t$(length(model.elements))")
     for node in model.nodes
@@ -198,9 +198,9 @@ function _writeskel(
 end
 
 @inline function writeskel(
-        fname::AbstractString,
-        model::M
-    ) where {T, M <: Model{T}}
+    fname::AbstractString,
+    model::M
+) where {T, M <: Model{T}}
     Base.depwarn(
         "`writeskel` is deprecated and will be removed in the next major version (v2.0). " *
         "Please update your code to use alternative functionality before upgrading.",
@@ -213,10 +213,10 @@ end
 export readmcsf
 
 function readmcsf(
-        stream::IOStream,
-              ::Type{T}=Float64;
-        domain::Symbol=:none
-    ) where T <: AbstractFloat
+    stream::IOStream,
+    ::Type{T}=Float64;
+    domain::Symbol=:none
+) where T <: AbstractFloat
     Base.depwarn(
         "`readmcsf` is deprecated and will be removed in the next major version (v2.0). " *
         "Please update your code to use alternative functionality before upgrading.",
@@ -227,10 +227,10 @@ function readmcsf(
 end
 
 @inline function readmcsf(
-        fname ::AbstractString,
-              ::Type{T}=Float64;
-        domain::Symbol=:none
-    ) where T
+    fname::AbstractString,
+    ::Type{T}=Float64;
+    domain::Symbol=:none
+) where T
     Base.depwarn(
         "`readmcsf` is deprecated and will be removed in the next major version (v2.0). " *
         "Please update your code to use alternative functionality before upgrading.",
@@ -240,10 +240,10 @@ end
 end
 
 @inline function readmcsf(
-        fnameΩ::AbstractString,
-        fnameΣ::AbstractString,
-              ::Type{T}=Float64
-    ) where T
+    fnameΩ::AbstractString,
+    fnameΣ::AbstractString,
+    ::Type{T}=Float64
+) where T
     Base.depwarn(
         "`readmcsf` is deprecated and will be removed in the next major version (v2.0). " *
         "Please update your code to use alternative functionality before upgrading.",
@@ -253,9 +253,9 @@ end
 end
 
 function readmcsf_nodes(
-        stream::IOStream,
-              ::Type{T}=Float64
-    ) where T <: AbstractFloat
+    stream::IOStream,
+    ::Type{T}=Float64
+) where T <: AbstractFloat
     nodes = Vector{T}[]
     _seek(stream, "vert=[")
     for line in eachline(stream)
@@ -267,10 +267,10 @@ function readmcsf_nodes(
 end
 
 function readmcsf_elements(
-        stream::IOStream,
-        nodes ::Vector{Vector{T}};
-        domain::Symbol=:none
-    ) where T <: AbstractFloat
+    stream::IOStream,
+    nodes::Vector{Vector{T}};
+    domain::Symbol=:none
+) where T <: AbstractFloat
     elements = Tetrahedron{T}[]
     _seek(stream, "simp=[")
     for line in eachline(stream)
@@ -286,9 +286,9 @@ end
 
 # deprecated in v1.6 (to be removed in v2.0)
 function writevtk(
-        stream::IOStream,
-        model ::Model{T, Tetrahedron{T}}
-    ) where T
+    stream::IOStream,
+    model::Model{T, Tetrahedron{T}}
+) where T
     Base.depwarn(
         "`writevtk` for volume models is deprecated and will be removed in the next major " *
         "version (v2.0). Please update your code to use alternative functionality before upgrading.",
@@ -344,17 +344,17 @@ function writevtk(
 end
 
 @inline function writevtk(
-        fname::AbstractString,
-        model::M
-    ) where {T, M <: Model{T}}
+    fname::AbstractString,
+    model::M
+) where {T, M <: Model{T}}
     open(fh -> writevtk(fh, model), fname, "w")
 end
 
 # deprecated in v1.6 (to be removed in v2.0)
 function writevtk(
-        stream::IOStream,
-        model ::Model{T, Triangle{T}}
-    ) where T
+    stream::IOStream,
+    model::Model{T, Triangle{T}}
+) where T
     Base.depwarn(
         "The `IOStream`-based `writevtk` function is deprecated and will be removed in the next major " *
         "version (v2.0). Please update your code to use alternative functionality before upgrading.",

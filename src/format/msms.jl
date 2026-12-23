@@ -19,18 +19,18 @@ Reads the model using a common file name prefix (`fname.{vert,face}`) for both f
 rather than `IO` objects.
 """
 function readmsms(
-        vertstream::IO,
-        facestream::IO,
-                  ::Type{T}=Float64
-    ) where T <: AbstractFloat
+    vertstream::IO,
+    facestream::IO,
+    ::Type{T}=Float64
+) where T <: AbstractFloat
     nodes = readmsms_nodes(vertstream, T)
     Model(nodes, readmsms_elements(facestream, nodes))
 end
 
 @inline function readmsms(
-        fname::AbstractString,
-             ::Type{T}=Float64
-    ) where T <: AbstractFloat
+    fname::AbstractString,
+    ::Type{T}=Float64
+) where T <: AbstractFloat
     open("$fname.face") do ff
         open("$fname.vert") do fv
             readmsms(fv, ff, T)
@@ -49,9 +49,9 @@ Reads all nodes from the given MSMS-generated `.vert` file.
 `Vector{Vector{T}}`
 """
 function readmsms_nodes(
-        stream::IO,
-              ::Type{T}=Float64
-    ) where T <: AbstractFloat
+    stream::IO,
+    ::Type{T}=Float64
+) where T <: AbstractFloat
     nodes = Vector{T}[]
     # skip header lines
     for _ in 1:3
@@ -74,9 +74,9 @@ Reads all elements from the given MSMS-generated `.face` file.
 [`Vector{Triangle{T}}`](@ref Triangle)
 """
 function readmsms_elements(
-        stream::IO,
-        nodes ::Vector{Vector{T}}
-    ) where T <: AbstractFloat
+    stream::IO,
+    nodes::Vector{Vector{T}}
+) where T <: AbstractFloat
     elements = Triangle{T}[]
     # skip header lines
     for _ in 1:3

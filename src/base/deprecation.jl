@@ -85,9 +85,9 @@ end
 export meshunion
 
 function meshunion(
-        model1::Model{T, Tetrahedron{T}},
-        model2::Model{T, Tetrahedron{T}}
-    ) where T
+    model1::Model{T, Tetrahedron{T}},
+    model2::Model{T, Tetrahedron{T}}
+) where T
     Base.depwarn(
         "`meshunion` is deprecated and will be removed in the next major version (v2.0). " *
         "Please update your code to use alternative functionality before upgrading.",

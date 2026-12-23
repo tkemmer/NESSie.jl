@@ -25,9 +25,9 @@ const grid = 40             # grid resolution (grid x grid)
 const fpqr = "xie/2LZX.pqr" # PQR file (ignored when given as argument)
 
 @inline function plotpotential(
-    x   ::Vector{T},
-    y   ::Vector{T},
-    z   ::Vector{T};
+    x::Vector{T},
+    y::Vector{T},
+    z::Vector{T};
     name::String = "",
     reac::Bool = false
 ) where T

@@ -25,7 +25,7 @@ end
 
 @inline function _vtk_grid(
     fname::AbstractString,
-    model ::Model{T, Triangle{T}};
+    model::Model{T, Triangle{T}};
     ascii::Bool = true
 ) where T
     revidx = _reverseindex(model.nodes)

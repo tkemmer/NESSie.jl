@@ -75,7 +75,7 @@ potential matrices `V` and `K` for the given observation points and surface elem
 (https://tkemmer.github.io/ImplicitArrays.jl/stable/#ImplicitArrays.InteractionMatrix)
 """
 @inline function _get_laplace_matrices(
-    Ξ       ::Vector{Vector{T}},
+    Ξ::Vector{Vector{T}},
     elements::Vector{Triangle{T}}
 ) where T
     V = InteractionMatrix(Ξ, elements, Vfun{T}())
@@ -229,8 +229,8 @@ end
 
 @inline function LinearAlgebra.mul!(
     dst::AbstractArray{T, 1},
-    A  ::_ImplicitBEMMatrix{T},
-    B  ::AbstractArray{T}
+    A::_ImplicitBEMMatrix{T},
+    B::AbstractArray{T}
 ) where T
     dst .= A * B
 end
