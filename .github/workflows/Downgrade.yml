@@ -45,7 +45,7 @@ jobs:
           fi
       - name: Run resolver.jl
         run: |
-          julia --project="${RESOLVER_PATH}/bin" ${RESOLVER_PATH}/bin/resolve.jl . --min-minor=@deps --julia=${{ matrix.version }}
+          julia --project="${RESOLVER_PATH}/bin" ${RESOLVER_PATH}/bin/resolve.jl . --min-minor=@deps --extra-deps=Aqua,FillArrays,ParallelTestRunner,SciMLBase --julia=${{ matrix.version }}
       - uses: julia-actions/julia-buildpkg@v1
       - uses: julia-actions/julia-runtest@v1
         with:
