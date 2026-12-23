@@ -25,7 +25,7 @@ end
 
 # =========================================================================================
 """
-    function writeobj(stream::IOStream, model ::Model{T, Triangle{T}})
+    function writeobj(stream::IO, model ::Model{T, Triangle{T}})
 
 Creates a Wavefront OBJ file from a given surface model.
 
@@ -39,9 +39,9 @@ Creates a Wavefront OBJ file from a given surface model.
 
     writeobj(fname::AbstractString, model::Model{T, Triangle{T}})
 
-Creates the OBJ file by name rather than `IOStream` object.
+Creates the OBJ file by name rather than `IO` object.
 """
-@inline function writeobj(stream::IOStream, model::Model{T, Triangle{T}}) where T
+@inline function writeobj(stream::IO, model::Model{T, Triangle{T}}) where T
     _writeobj(Stream{format"OBJ"}(stream), model)
 end
 

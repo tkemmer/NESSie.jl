@@ -1,6 +1,6 @@
 # =========================================================================================
 """
-    readstl(stream::IOStream, ::Type{T}=Float64)
+    readstl(stream::IO, ::Type{T}=Float64)
 
 Reads a surface model from the given STL file.
 
@@ -18,10 +18,10 @@ Reads a surface model from the given STL file.
 
     readstl(fname::AbstractString, ::Type{T}=Float64)
 
-Reads the model using a file name rather than an `IOStream` object.
+Reads the model using a file name rather than an `IO` object.
 """
 function readstl(
-    stream::IOStream,
+    stream::IO,
           ::Type{T}=Float64
     ) where T
     # skip header
@@ -61,7 +61,7 @@ end
 
 # =========================================================================================
 """
-    writestl(stream::IOStream, model ::Model{T, Triangle{T}})
+    writestl(stream::IO, model ::Model{T, Triangle{T}})
 
 Creates a binary STL file from a given surface model.
 
@@ -75,10 +75,10 @@ Creates a binary STL file from a given surface model.
 
     writestl(fname::AbstractString, model::Model{T, Triangle{T}})
 
-Creates the STL file by name rather than `IOStream` object.
+Creates the STL file by name rather than `IO` object.
 """
 function writestl(
-    stream::IOStream,
+    stream::IO,
     model ::Model{T, Triangle{T}}
 ) where T
     # header (empty)

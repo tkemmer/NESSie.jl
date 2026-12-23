@@ -1,6 +1,6 @@
 # =========================================================================================
 """
-    readpqr(stream::IOStream, ::Type{T}=Float64)
+    readpqr(stream::IO, ::Type{T}=Float64)
 
 Reads a charge model from the given PQR file.
 
@@ -14,10 +14,10 @@ Reads a charge model from the given PQR file.
 
     readpqr(fname::AbstractString, ::Type{T}=Float64)
 
-Reads the charge model using a file name rather than a `IOStream` object.
+Reads the charge model using a file name rather than an `IO` object.
 """
 function readpqr(
-        stream::IOStream,
+        stream::IO,
               ::Type{T}=Float64
     ) where T <: AbstractFloat
     charges = Charge{T}[]

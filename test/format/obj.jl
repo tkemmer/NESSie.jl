@@ -60,3 +60,22 @@ end
         end
     end
 end
+
+@testset "writeobj (IOBuffer)" begin
+    for T in testtypes
+        nodes = Vector{T}[[0, 0, 0], [1, 0, 0], [0, 1, 0], [0, 0, 1]]
+        elements = Triangle{T}[
+            Triangle(nodes[1], nodes[2], nodes[3]),
+            Triangle(nodes[1], nodes[3], nodes[4])
+        ]
+        model = Model(nodes, elements)
+
+        buf = IOBuffer()
+        Format.writeobj(buf, model)
+        mktemp() do fname, fh
+            write(fh, take!(buf))
+            close(fh)
+            @test Format.readobj(fname, T) == model
+        end
+    end
+end

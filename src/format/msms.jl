@@ -1,6 +1,6 @@
 # =========================================================================================
 """
-    readmsms(vertstream::IOStream, facestream::IOStream, ::Type{T}=Float64)
+    readmsms(vertstream::IO, facestream::IO, ::Type{T}=Float64)
 
 Reads a surface model from the given MSMS-generated `.face` and `.vert` files.
 
@@ -16,11 +16,11 @@ Reads a surface model from the given MSMS-generated `.face` and `.vert` files.
     readmsms(fname::AbstractString, ::Type{T}=Float64)
 
 Reads the model using a common file name prefix (`fname.{vert,face}`) for both files
-rather than `IOStream` objects.
+rather than `IO` objects.
 """
 function readmsms(
-        vertstream::IOStream,
-        facestream::IOStream,
+        vertstream::IO,
+        facestream::IO,
                   ::Type{T}=Float64
     ) where T <: AbstractFloat
     nodes = readmsms_nodes(vertstream, T)
@@ -41,7 +41,7 @@ end
 
 # =========================================================================================
 """
-    readmsms_nodes(stream::IOStream, ::Type{T}=Float64)
+    readmsms_nodes(stream::IO, ::Type{T}=Float64)
 
 Reads all nodes from the given MSMS-generated `.vert` file.
 
@@ -49,7 +49,7 @@ Reads all nodes from the given MSMS-generated `.vert` file.
 `Vector{Vector{T}}`
 """
 function readmsms_nodes(
-        stream::IOStream,
+        stream::IO,
               ::Type{T}=Float64
     ) where T <: AbstractFloat
     nodes = Vector{T}[]
@@ -66,7 +66,7 @@ end
 
 # =========================================================================================
 """
-    readmsms_elements(stream::IOStream, nodes ::Vector{Vector{T}})
+    readmsms_elements(stream::IO, nodes ::Vector{Vector{T}})
 
 Reads all elements from the given MSMS-generated `.face` file.
 
@@ -74,7 +74,7 @@ Reads all elements from the given MSMS-generated `.face` file.
 [`Vector{Triangle{T}}`](@ref Triangle)
 """
 function readmsms_elements(
-        stream::IOStream,
+        stream::IO,
         nodes ::Vector{Vector{T}}
     ) where T <: AbstractFloat
     elements = Triangle{T}[]

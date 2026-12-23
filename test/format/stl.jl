@@ -70,3 +70,21 @@ end
         end
     end
 end
+
+@testset "readstl/writestl (IOBuffer)" begin
+    for T in testtypes
+        nodes = Vector{T}[[0, 0, 0], [0, 0, 3], [0, 3, 0], [1, -3, 3]]
+        model = Model(
+            nodes,
+            Triangle{T}[
+                Triangle(nodes[1], nodes[2], nodes[3]),
+                Triangle(nodes[1], nodes[4], nodes[2])
+            ]
+        )
+        buf = IOBuffer()
+        @test Format.writestl(buf, model) === nothing
+        @test position(buf) == 80 + 4 + 2 * 50
+        seekstart(buf)
+        @test Format.readstl(buf, T) == model
+    end
+end

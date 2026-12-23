@@ -79,3 +79,19 @@ end
         end
     end
 end
+
+@testset "readhmo/writehmo (IOBuffer)" begin
+    for T in testtypes
+        model = Format.readhmo(nessie_data_path("test/simple.hmo"), T)
+
+        # reading from an in-memory buffer
+        buf = IOBuffer(read(nessie_data_path("test/simple.hmo")))
+        @test Format.readhmo(buf, T) == model
+
+        # writing to an in-memory buffer
+        buf = IOBuffer()
+        @test Format.writehmo(buf, model) === nothing
+        seekstart(buf)
+        @test Format.readhmo(buf, T) == model
+    end
+end

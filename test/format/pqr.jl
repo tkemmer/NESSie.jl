@@ -15,3 +15,11 @@
         end
     end
 end
+
+@testset "readpqr (IOBuffer)" begin
+    for T in testtypes
+        charges = Format.readpqr(nessie_data_path("test/simple.pqr"), T)
+        buf = IOBuffer(read(nessie_data_path("test/simple.pqr")))
+        @test Format.readpqr(buf, T) == charges
+    end
+end

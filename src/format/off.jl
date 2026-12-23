@@ -1,6 +1,6 @@
 # =========================================================================================
 """
-    readoff(stream::IOStream, ::Type{T}=Float64)
+    readoff(stream::IO, ::Type{T}=Float64)
 
 Reads a surface model from the given OFF file.
 
@@ -18,9 +18,9 @@ Reads a surface model from the given OFF file.
 
     readoff(fname::AbstractString, ::Type{T}=Float64)
 
-Reads the model using a file name rather than a `IOStream` object.
+Reads the model using a file name rather than an `IO` object.
 """
-@inline function readoff(stream::IOStream, ::Type{T}=Float64) where T
+@inline function readoff(stream::IO, ::Type{T}=Float64) where T
     _readoff(Stream{format"OFF"}(stream), T)
 end
 
@@ -35,7 +35,7 @@ end
 
 # =========================================================================================
 """
-    writeoff(stream::IOStream, model::Model{T, Triangle{T}})
+    writeoff(stream::IO, model::Model{T, Triangle{T}})
 
 Creates an OFF file from a given surface model.
 
@@ -49,9 +49,9 @@ Creates an OFF file from a given surface model.
 
     writeoff(fname::AbstractString, model::Model{T, Triangle{T}})
 
-Creates the OFF file by name rather than `IOStream` object.
+Creates the OFF file by name rather than `IO` object.
 """
-@inline function writeoff(stream::IOStream, model::Model{T, Triangle{T}}) where T
+@inline function writeoff(stream::IO, model::Model{T, Triangle{T}}) where T
     # MeshIO closes the stream after writing, which is not ours to close
     _writeoff(Stream{format"OFF"}(_NonClosingIO(stream)), model)
 end

@@ -1,6 +1,6 @@
 # =========================================================================================
 """
-    readhmo(stream::IOStream, ::Type{T}=Float64)
+    readhmo(stream::IO, ::Type{T}=Float64)
 
 Reads a complete surface model from the given HMO file.
 
@@ -11,10 +11,10 @@ Reads a complete surface model from the given HMO file.
 
     readhmo(fname::AbstractString, ::Type{T}=Float64)
 
-Reads the model using a file name rather than a `IOStream` object.
+Reads the model using a file name rather than an `IO` object.
 """
 function readhmo(
-        stream::IOStream,
+        stream::IO,
               ::Type{T}=Float64
     ) where T <: AbstractFloat
     nodes = readhmo_nodes(stream, T)
@@ -31,7 +31,7 @@ end
 
 # =========================================================================================
 """
-    readhmo_nodes(stream::IOStream, ::Type{T}=Float64)
+    readhmo_nodes(stream::IO, ::Type{T}=Float64)
 
 Reads all nodes from the given HMO file.
 
@@ -39,7 +39,7 @@ Reads all nodes from the given HMO file.
 `Vector{Vector{T}}`
 """
 function readhmo_nodes(
-        stream::IOStream,
+        stream::IO,
               ::Type{T}=Float64
     ) where T <: AbstractFloat
     nodes = Vector{T}[]
@@ -55,7 +55,7 @@ end
 
 # =========================================================================================
 """
-    readhmo_elements(stream::IOStream, nodes ::Vector{Vector{T}})
+    readhmo_elements(stream::IO, nodes ::Vector{Vector{T}})
 
 Reads all elements from the given HMO file.
 
@@ -63,7 +63,7 @@ Reads all elements from the given HMO file.
 [`Vector{Triangle{T}}`](@ref Triangle)
 """
 function readhmo_elements(
-        stream::IOStream,
+        stream::IO,
         nodes ::Vector{Vector{T}}
     ) where T <: AbstractFloat
     elements = Triangle{T}[]
@@ -79,7 +79,7 @@ end
 
 # =========================================================================================
 """
-    readhmo_charges(stream::IOStream, ::Type{T}=Float64)
+    readhmo_charges(stream::IO, ::Type{T}=Float64)
 
 Reads all charges from the given HMO file.
 
@@ -87,7 +87,7 @@ Reads all charges from the given HMO file.
 [`Vector{Charge{T}}`](@ref Charge)
 """
 function readhmo_charges(
-        stream::IOStream,
+        stream::IO,
               ::Type{T}=Float64
     ) where T <: AbstractFloat
     charges = Charge{T}[]
@@ -103,7 +103,7 @@ end
 
 # =========================================================================================
 """
-    writehmo(stream::IOStream, model ::Model{T, Triangle{T}})
+    writehmo(stream::IO, model ::Model{T, Triangle{T}})
 
 Creates a HMO file from the given surface model.
 
@@ -114,10 +114,10 @@ Creates a HMO file from the given surface model.
 
     writehmo(fname::AbstractString, model::Model{T, Triangle{T}})
 
-Creates the HMO file by name rather than `IOStream` object.
+Creates the HMO file by name rather than `IO` object.
 """
 function writehmo(
-        stream::IOStream,
+        stream::IO,
         model ::Model{T, Triangle{T}}
     ) where T
     write(stream, "BEG_NODL_DATA\n")

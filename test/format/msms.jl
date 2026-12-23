@@ -61,3 +61,12 @@ end
     # default type
     @test Format.readmsms(nessie_data_path("test/simple")) isa Model{Float64, Triangle{Float64}}
 end
+
+@testset "readmsms (IOBuffer)" begin
+    for T in testtypes
+        model = Format.readmsms(nessie_data_path("test/simple"), T)
+        fv = IOBuffer(read(nessie_data_path("test/simple.vert")))
+        ff = IOBuffer(read(nessie_data_path("test/simple.face")))
+        @test Format.readmsms(fv, ff, T) == model
+    end
+end

@@ -65,6 +65,23 @@ end
     end
 end
 
+@testset "readoff/writeoff (IOBuffer)" begin
+    for T in testtypes
+        model = Format.readoff(nessie_data_path("test/simple.off"), T)
+
+        # reading from an in-memory buffer
+        buf = IOBuffer(read(nessie_data_path("test/simple.off")))
+        @test Format.readoff(buf, T) == model
+
+        # writing to an in-memory buffer
+        buf = IOBuffer()
+        @test Format.writeoff(buf, model) === nothing
+        @test isopen(buf)
+        seekstart(buf)
+        @test Format.readoff(buf, T) == model
+    end
+end
+
 @testset "writeoff (stream remains open)" begin
     model = Format.readoff(nessie_data_path("test/simple.off"))
     mktemp() do fname, fh

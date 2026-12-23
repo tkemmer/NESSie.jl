@@ -95,12 +95,12 @@ end
 # =========================================================================================
 """
     _seek(
-        fh         ::IOStream,
+        fh         ::IO,
         prefix     ::AbstractString,
         skiptheline::Bool = true
     )
 
-Fast-forwards an IOStream to the next line starting with the given `prefix`. In case there
+Fast-forwards an IO stream to the next line starting with the given `prefix`. In case there
 is no such line, the stream handle will be set to EOF.
 
 # Arguments
@@ -109,7 +109,7 @@ is no such line, the stream handle will be set to EOF.
 # Return type
 `Nothing`
 """
-function _seek(fh::IOStream, prefix::AbstractString, skiptheline::Bool=true)
+function _seek(fh::IO, prefix::AbstractString, skiptheline::Bool=true)
     m = -1
     found = false
     while !eof(fh)
