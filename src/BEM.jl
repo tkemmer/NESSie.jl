@@ -1,13 +1,13 @@
 module BEM
 
 using ..NESSie
-using ..NESSie: _axpy!, _closest_element_id, _etol, _gemm, _gemv, _gemv!, _molpotential,
+using ..NESSie: _axpy!, _closest_element_id, _etol, _gemv!, _molpotential,
     _molpotential_dn, _pluseye!, σ, ec, potprefactor, yukawa
 using AutoHashEquals
 using Base: Threads
 using ChunkSplitters: index_chunks
 using Distances: euclidean
-using ImplicitArrays: BlockMatrix, FixedValueArray, InteractionFunction, InteractionMatrix
+using ImplicitArrays: InteractionFunction, InteractionMatrix
 using IterativeSolvers: gmres
 using LinearAlgebra
 using Preconditioners: DiagonalPreconditioner

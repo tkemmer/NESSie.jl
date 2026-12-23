@@ -1,41 +1,59 @@
 # =========================================================================================
-for T in [:PotentialType, :SingleLayer, :DoubleLayer]
-    @eval @doc """
-        abstract type PotentialType end
-        struct SingleLayer <: PotentialType end
-        struct DoubleLayer <: PotentialType end
+"""
+    abstract type PotentialType end
+    struct SingleLayer <: PotentialType end
+    struct DoubleLayer <: PotentialType end
 
-    Enum-like representation of single and double layer potentials
-    """ $T
-end
+Enum-like representation of single and double layer potentials
+"""
 abstract type PotentialType end
+
+"""
+    struct SingleLayer <: PotentialType end
+
+Enum-like representation of single layer potentials
+"""
 struct SingleLayer <: PotentialType end
+
+"""
+    struct DoubleLayer <: PotentialType end
+
+Enum-like representation of double layer potentials
+"""
 struct DoubleLayer <: PotentialType end
 
 
 # =========================================================================================
-for T in [:LocalityType, :LocalES, :NonlocalES]
-    @eval @doc """
-        abstract type LocalityType end
-        struct NonlocalES <: LocalityType end
-        struct LocalES    <: LocalityType end
+"""
+    abstract type LocalityType end
+    struct NonlocalES <: LocalityType end
+    struct LocalES    <: LocalityType end
 
-    Enum-like representation of locality assumption:
-     * *Local electrostatics*:
-       Complete independence of solvent molecules
-     * *Nonlocal electrostatics*:
-       Allow solvent molecule correlation effects (with area-of-effect radius λ)
-    """ $T
-end
+Enum-like representation of locality assumptions
+"""
 abstract type LocalityType end
+
+"""
+    struct NonlocalES <: LocalityType end
+
+Enum-like representation of nonlocal electrostatics problems, allowing solvent molecule
+correlation effects (with area-of-effect radius λ)
+"""
 struct NonlocalES <: LocalityType end
+
+"""
+    struct LocalES <: LocalityType end
+
+Enum-like representation of local electrostatics problems, assuming complete independenc of
+solvent molecules
+"""
 struct LocalES    <: LocalityType end
 
 
 # =========================================================================================
 """
     molpotential(ξ::Vector{T}, model::Model{T})
-    molpotential(Ξ::AbstractVector{Vector{T}}, model::Model{T})
+    molpotential(Ξ::AbstractArray{Vector{T}}, model::Model{T})
 
 Computes the molecular potential(s) at the given observation point(s) ξ (Ξ) for the given
 model.
@@ -48,14 +66,14 @@ model.
 ``V = \\frac{C}{F}``
 
 # Return type
-`T` or `Vector{T}`
+`T` or `Array{T}`
 """
 @inline function molpotential(ξ::Vector{T}, model::Model{T}; kwargs...) where T
     _molpotential(ξ, model.charges; kwargs...) / model.params.εΩ * potprefactor(T)
 end
 
 @inline function molpotential(
-    Ξ::Union{<: AbstractVector{Vector{T}}, <: Base.Generator},
+    Ξ::Union{<: AbstractArray{Vector{T}}, <: Base.Generator},
     model::Model{T};
     kwargs...
 ) where T
@@ -66,7 +84,7 @@ end
 # =========================================================================================
 """
     _molpotential(ξ::Vector{T}, charges::AbstractVector{Charge{T}})
-    _molpotential(Ξ::AbstractVector{Vector{T}}, charges::AbstractVector{Charge{T}})
+    _molpotential(Ξ::AbstractArray{Vector{T}}, charges::AbstractVector{Charge{T}})
 
 Computes and returns the molecular potential(s) of the given system of point charges in a
 structureless medium for the given observation point(s) ξ (Ξ):
@@ -79,10 +97,10 @@ structureless medium for the given observation point(s) ξ (Ξ):
  - `tolerance::T = 1e-10` minimum distance assumed between any observation point and point
    charge. Closer distances are replaced by this value.
 
-## Return type
-`T` or `Vector{T}`
+# Return type
+`T` or `Array{T}`
 
-## Aliases
+# Aliases
     _molpotential(model::Model{T, Triangle{T}})
 
 Computes the molecular potentials for the given surface model, using each triangle center
@@ -100,7 +118,7 @@ as observation point.
 end
 
 @inline function _molpotential(
-    Ξ::Union{<: AbstractVector{Vector{T}}, <: Base.Generator},
+    Ξ::Union{<: AbstractArray{Vector{T}}, <: Base.Generator},
     charges::AbstractVector{Charge{T}};
     kwargs...
 ) where T
@@ -118,7 +136,7 @@ end
 # =========================================================================================
 """
     _molpotential_dn(ξ::Vector{T}, charges::AbstractVector{Charge{T}})
-    _molpotential_dn(Ξ::AbstractVector{Vector{T}}, charges::AbstractVector{Charge{T}})
+    _molpotential_dn(Ξ::AbstractArray{Vector{T}}, charges::AbstractVector{Charge{T}})
 
 Computes and returns the normal derivative(s) of the molecular potential(s) of the given
 system of point charges in a structureless medium for the given observation point(s) ξ (Ξ):
@@ -131,10 +149,10 @@ system of point charges in a structureless medium for the given observation poin
  - `tolerance::T = 1e-10` minimum distance cubed assumed between any observation point and
    point charge. Smaller values are replaced by this.
 
-## Return type
-`T` or `Vector{T}`
+# Return type
+`T` or `Array{T}`
 
-## Aliases
+# Aliases
     _molpotential_dn(model::Model{T, Triangle{T}})
 
 Computes the molecular potentials for the given surface model, using each triangle center
@@ -156,7 +174,7 @@ as observation point.
 end
 
 @inline function _molpotential_dn(
-    Ξ::Union{<: AbstractVector{Triangle{T}}, <: Base.Generator},
+    Ξ::Union{<: AbstractArray{Triangle{T}}, <: Base.Generator},
     charges::AbstractVector{Charge{T}};
     kwargs...
 ) where T

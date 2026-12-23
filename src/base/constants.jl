@@ -1,8 +1,6 @@
 # =========================================================================================
 @doc raw"""
-    _etol(::Float64)
     _etol(::Type{Float64})
-    _etol(::Float32)
     _etol(::Type{Float32})
 
 Common tolerance values internally used by NESSie.
@@ -13,9 +11,7 @@ Common tolerance values internally used by NESSie.
 const _etol_f64 = 1.45e-8
 const _etol_f32 = 3.45f-4
 
-@inline _etol(::Float64) = _etol_f64
 @inline _etol(::Type{Float64}) = _etol_f64
-@inline _etol(::Float32) = _etol_f32
 @inline _etol(::Type{Float32}) = _etol_f32
 
 
@@ -80,7 +76,7 @@ end
     mutable struct Option{T <: AbstractFloat}
         εΩ::T       # dielectric constant of the solute
         εΣ::T       # dielectric constant of the solvent
-        ε∞::T       # large-scale (bulk) solvent response
+        ε∞::T       # high-frequency solvent response
         λ ::T       # correlation length scale [λ] = Å
     end
 
@@ -91,7 +87,7 @@ System parameters
     εΩ::T
     "dielectric constant of the solvent"
     εΣ::T
-    "large-scale (bulk) solvent response"
+    "high-frequency solvent response"
     ε∞::T
     "correlation length scale [λ] = Å"
     λ::T

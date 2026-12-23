@@ -1,9 +1,6 @@
 # =========================================================================================
 """
-    readoff(
-        stream::IOStream,
-              ::Type{T}=Float64
-    )
+    readoff(stream::IO, ::Type{T}=Float64)
 
 Reads a surface model from the given OFF file.
 
@@ -15,80 +12,71 @@ Reads a surface model from the given OFF file.
 <http://www.geomview.org/docs/html/OFF.html>
 
 # Return type
-[`Model{T}`](@ref)
+[`Model{T, Triangle{T}}`](@ref)
 
 # Alias
 
     readoff(fname::AbstractString, ::Type{T}=Float64)
 
-Reads the model using a file name rather than a `IOStream` object.
+Reads the model using a file name rather than an `IO` object.
 """
-function readoff(
-        stream::IOStream,
-              ::Type{T}=Float64
-    ) where T <: AbstractFloat
-    eof(stream) && return Model{T, Triangle{T}}()
-    @assert readline(stream) == "OFF" "Invalid OFF file"
-
-    # read number of nodes and elements
-    numnodes, numelem = [parse(Int, s) for s in split(readline(stream))]
-
-    nodes = readoff_nodes(stream, numnodes, T)
-    Model(nodes, readoff_elements(stream, numelem, nodes))
+@inline function readoff(stream::IO, ::Type{T}=Float64) where T
+    _readoff(Stream{format"OFF"}(stream), T)
 end
 
-@inline function readoff(
-        fname::AbstractString,
-             ::Type{T}=Float64
-    ) where T
-    open(fh -> readoff(fh, T), fname)
+@inline function readoff(fname::AbstractString, ::Type{T}=Float64) where T
+    _readoff(File{format"OFF"}(fname), T)
+end
+
+@inline function _readoff(f, ::Type{T}) where T <: AbstractFloat
+    Model(load(f; pointtype = _pointtype(T)))
 end
 
 
 # =========================================================================================
 """
-    readoff_nodes(
-        stream::IOStream,
-        n     ::Int,
-              ::Type{T}=Float64
-    )
+    writeoff(stream::IO, model::Model{T, Triangle{T}})
 
-Reads the first `n` nodes from the given OFF file.
+Creates an OFF file from a given surface model.
+
+# Specification
+<http://www.geomview.org/docs/html/OFF.html>
 
 # Return type
-`Vector{Vector{T}}`
+`Nothing`
+
+# Alias
+
+    writeoff(fname::AbstractString, model::Model{T, Triangle{T}})
+
+Creates the OFF file by name rather than `IO` object.
 """
-function readoff_nodes(
-        stream::IOStream,
-        n     ::Int,
-              ::Type{T}=Float64
-    ) where T <: AbstractFloat
-    Vector{T}[[parse(T, e) for e in split(readline(stream))] for _ in 1:n]
+@inline function writeoff(stream::IO, model::Model{T, Triangle{T}}) where T
+    # MeshIO closes the stream after writing, which is not ours to close
+    _writeoff(Stream{format"OFF"}(_NonClosingIO(stream)), model)
+end
+
+@inline function writeoff(fname::AbstractString, model::Model{T, Triangle{T}}) where T
+    _writeoff(File{format"OFF"}(fname), model)
+end
+
+@inline function _writeoff(f, model::Model{T, Triangle{T}}) where T
+    save(f, GeometryBasics.mesh(model))
 end
 
 
 # =========================================================================================
 """
-    readoff_elements(
-        stream::IOStream,
-        n     ::Int,
-        nodes ::Vector{Vector{T}},
-              ::Type{T}=Float64
-    )
+    _NonClosingIO{S <: IO} <: IO
 
-Reads the first `n` elements from the given OFF file.
-
-# Return type
-[`Vector{Triangle{T}}`](@ref Triangle)
+Write-only wrapper for an `IO` object that forwards all writes to it but ignores `close`.
 """
-function readoff_elements(
-        stream::IOStream,
-        n     ::Int,
-        nodes ::Vector{Vector{T}}
-    ) where T <: AbstractFloat
-    Triangle{T}[
-        Triangle(
-            [nodes[parse(Int, e) + 1] for e in split(readline(stream))[2:end]]...
-        ) for _ in 1:n
-    ]
+struct _NonClosingIO{S <: IO} <: IO
+    io::S
 end
+
+@inline Base.write(w::_NonClosingIO, x::UInt8) = write(w.io, x)
+@inline Base.unsafe_write(w::_NonClosingIO, p::Ptr{UInt8}, n::UInt) = unsafe_write(w.io, p, n)
+@inline Base.isopen(w::_NonClosingIO) = isopen(w.io)
+@inline Base.iswritable(w::_NonClosingIO) = iswritable(w.io)
+@inline Base.close(::_NonClosingIO) = nothing

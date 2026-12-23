@@ -54,22 +54,21 @@ end
 @testset "_seek" begin
     using NESSie: _seek
 
-    fname, fh = mktemp()
-    write(fh, "Lorem\nipsum\ndolor\nsit\namet.\n")
-    seekstart(fh)
-    _seek(fh, "Foo")
-    @test eof(fh)
-    seekstart(fh)
-    _seek(fh, "Foo", false)
-    @test eof(fh)
-    seekstart(fh)
-    _seek(fh, "dolor")
-    @test readline(fh) == "sit"
-    seekstart(fh)
-    _seek(fh, "dolor", false)
-    @test readline(fh) == "dolor"
-    close(fh)
-    rm(fname)
+    mktemp() do _, fh
+        write(fh, "Lorem\nipsum\ndolor\nsit\namet.\n")
+        seekstart(fh)
+        _seek(fh, "Foo")
+        @test eof(fh)
+        seekstart(fh)
+        _seek(fh, "Foo", false)
+        @test eof(fh)
+        seekstart(fh)
+        _seek(fh, "dolor")
+        @test readline(fh) == "sit"
+        seekstart(fh)
+        _seek(fh, "dolor", false)
+        @test readline(fh) == "dolor"
+    end
 end
 
 @testset "distance" begin
@@ -253,49 +252,35 @@ end
     end
 end
 
-@testset "obspoints_line" begin
+@testset "observation_grid" begin
     for T in testtypes
-        Ξ = [ξ for ξ in obspoints_line(T[1, 1, 1], T[1, 1, 1], 3)]
-        @test typeof(Ξ) == Vector{Vector{T}}
-        @test length(Ξ) == 3
-        for ξ in Ξ
-            @test ξ == T[1, 1, 1]
-        end
-        Ξ = [ξ for ξ in obspoints_line(T[0, 0, 0], T[2, 2, 2], 3)]
-        @test typeof(Ξ) == Vector{Vector{T}}
-        @test length(Ξ) == 3
-        @test Ξ[1] == T[0, 0, 0]
-        @test Ξ[2] == T[1, 1, 1]
-        @test Ξ[3] == T[2, 2, 2]
-        Ξ = [ξ for ξ in obspoints_line(T[2, 2, 2], T[0, 0, 0], 3)]
-        @test typeof(Ξ) == Vector{Vector{T}}
-        @test length(Ξ) == 3
-        @test Ξ[3] == T[0, 0, 0]
-        @test Ξ[2] == T[1, 1, 1]
-        @test Ξ[1] == T[2, 2, 2]
-    end
-end
+        # degenerate plane
+        Ξ = observation_grid(T[1, 1, 1], T[1, 1, 1], T[1, 1, 1], (3, 3))
+        @test Ξ isa Matrix{Vector{T}}
+        @test size(Ξ) == (3, 3)
+        @test all(==(T[1, 1, 1]), Ξ)
 
-@testset "obspoints_plane" begin
-    for T in testtypes
-        Ξ = [collect(Ξ) for Ξ in obspoints_plane(T[1, 1, 1], T[1, 1, 1], T[1, 1, 1], 3, 3)]
-        @test typeof(Ξ) == Vector{Vector{Vector{T}}}
-        @test length(Ξ) == 3
-        for row in Ξ
-            @test row == [T[1, 1, 1], T[1, 1, 1], T[1, 1, 1]]
-        end
-        Ξ = [collect(Ξ) for Ξ in obspoints_plane(T[1, 0, 0], T[0, 0, -1], T[0, 1, 0], 3, 3)]
-        @test typeof(Ξ) == Vector{Vector{Vector{T}}}
-        @test length(Ξ) == 3
-        @test Ξ[1] == [T[0, 0, -1], T[0, 0.5, -0.5], T[0, 1, 0]]
-        @test Ξ[2] == [T[0.5, 0, -0.5], T[0.5, 0.5, 0], T[0.5, 1, 0.5]]
-        @test Ξ[3] == [T[1, 0, 0], T[1, 0.5, 0.5], T[1, 1, 1]]
-        Ξ = [collect(Ξ) for Ξ in obspoints_plane(T[1, 0, 0], T[1, 1, 1], T[0, 1, 0], 3, 3)]
-        @test typeof(Ξ) == Vector{Vector{Vector{T}}}
-        @test length(Ξ) == 3
-        @test Ξ[1] == [T[1, 1, 1], T[0.5, 1, 0.5], T[0, 1, 0]]
-        @test Ξ[2] == [T[1, 0.5, 0.5], T[0.5, 0.5, 0], T[0, 0.5, -0.5]]
-        @test Ξ[3] == [T[1, 0, 0], T[0.5, 0, -0.5], T[0, 0, -1]]
+        # square plane
+        Ξ = observation_grid(T[0, 0, -1], T[1, 0, 0], T[0, 1, 0], (3, 3))
+        @test Ξ isa Matrix{Vector{T}}
+        @test size(Ξ) == (3, 3)
+        @test Ξ[1, :] == [T[0, 0, -1], T[0, 0.5, -0.5], T[0, 1, 0]]
+        @test Ξ[2, :] == [T[0.5, 0, -0.5], T[0.5, 0.5, 0], T[0.5, 1, 0.5]]
+        @test Ξ[3, :] == [T[1, 0, 0], T[1, 0.5, 0.5], T[1, 1, 1]]
+
+        # non-square resolution
+        Ξ = observation_grid(T[0, 0, 0], T[2, 0, 0], T[0, 1, 0], (3, 2))
+        @test size(Ξ) == (3, 2)
+        @test Ξ[:, 1] == [T[0, 0, 0], T[1, 0, 0], T[2, 0, 0]]
+        @test Ξ[:, 2] == [T[0, 1, 0], T[1, 1, 0], T[2, 1, 0]]
+
+        # single row/column
+        Ξ = observation_grid(T[0, 0, 0], T[2, 0, 0], T[0, 2, 0], (1, 3))
+        @test Ξ == reshape([T[0, 0, 0], T[0, 1, 0], T[0, 2, 0]], 1, 3)
+        Ξ = observation_grid(T[0, 0, 0], T[2, 0, 0], T[0, 2, 0], (3, 1))
+        @test Ξ == reshape([T[0, 0, 0], T[1, 0, 0], T[2, 0, 0]], 3, 1)
+        Ξ = observation_grid(T[0, 0, 0], T[2, 0, 0], T[0, 2, 0], (0, 3))
+        @test size(Ξ) == (0, 3)
     end
 end
 
@@ -419,7 +404,65 @@ end
     end
 end
 
-@test_skip nessie_data_path
-@test_skip _sign
-@test_skip cathetus
-@test_skip ddot
+@testset "_generate_sphere" begin
+    using NESSie: _generate_sphere, gmsh
+
+    # regression test: gmsh must be finalized even if mesh generation fails
+    @test_throws ErrorException _generate_sphere(Float64, [0.0, 0.0, 0.0], -1.0)
+    @test gmsh.isInitialized() == 0
+end
+
+@testset "nessie_data_path" begin
+    root = nessie_data_path()
+    @test root isa String
+    @test isdir(root)
+    @test basename(root) == "data"
+    @test nessie_data_path("xie") == joinpath(root, "xie")
+    @test nessie_data_path("xie", "2LZX.pqr") == joinpath(root, "xie", "2LZX.pqr")
+    @test isfile(nessie_data_path("xie", "2LZX.pqr"))
+end
+
+@testset "_sign" begin
+    using NESSie: _sign
+
+    for T in testtypes
+        u = T[1, 0, 0]
+        v = T[0, 1, 0]
+        @test _sign(u, v, T[0, 0, 1]) isa T
+        @test _sign(u, v, T[0, 0, 1]) == 1
+        @test _sign(u, v, T[1, 1, 2]) == 1
+        @test _sign(u, v, T[0, 0, -1]) == -1
+        @test _sign(v, u, T[0, 0, 1]) == -1
+        @test _sign(u, v, T[1, 0, 0]) == 0
+        @test _sign(u, T[0, 0, 0], T[0, 0, 1]) == 0
+        @test _sign(u, T[2, 0, 0], T[0, 0, 1]) == 0
+    end
+end
+
+@testset "cathetus" begin
+    using NESSie: cathetus
+
+    for T in testtypes
+        @test cathetus(T(2), T(0.5)) isa T
+        @test cathetus(T(2), T(0.5)) ≈ √T(3)
+        @test cathetus(T(5), T(0.6)) ≈ T(4)
+        @test cathetus(T(5), T(-0.6)) ≈ T(4)
+        @test cathetus(T(3), zero(T)) ≈ T(3)
+        @test cathetus(T(3), one(T)) == 0
+    end
+end
+
+@testset "ddot" begin
+    using NESSie: ddot
+
+    for T in testtypes
+        u = T[1, 2, 3]
+        v = T[3, 1, -1]
+        @test ddot(u, v, T[1, 1, 1]) isa T
+        @test ddot(u, v, T[1, 1, 1]) == 3
+        @test ddot(u, v, T[1, 0, 0]) == -2
+        @test ddot(u, v, T[0, 2, -1]) == -2
+        @test ddot(u, u, T[1, 2, 3]) == 0
+        @test ddot(u, v, T[0, 0, 0]) == 0
+    end
+end

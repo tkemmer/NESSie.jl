@@ -1,36 +1,7 @@
-testfiles = ((mktemp()..., (0,0,0)), # empty file
-            (mktemp()..., (3,2,2))) # dummy file
-write(testfiles[2][2], """
-# stuffing
-stuffing
-
-BEG_NODL_DATA
-    stuffing
-    x 0.0 0.0 0.0
-    x 1.0 2.0 3.0
-    x -2.00001 1.337 42.0
-END_NODL_DATA
-stuffing
-
-BEG_ELEM_DATA
-    stuffing
-    x x x 1 2 3
-    x x x 2 3 1
-END_ELEM_DATA
-stuffing
-
-BEG_CHARGE_DATA
-    stuffing
-    x 1.0 2.0 3.0 999.0
-    x -2.00001 1.337 42.0 -999.9
-END_CHARGE_DATA
-
-""")
-
 @testset "readhmo" begin
-    try
-        for (fname, fh, len) in testfiles, fn in ("single", "bulk"), T in testtypes
-            seekstart(fh)
+    testfiles = (("test/empty", (0, 0, 0)), ("test/simple.hmo", (3, 2, 2)))
+    for (fname, len) in testfiles, fn in ("single", "bulk"), T in testtypes
+        open(nessie_data_path(fname)) do fh
             nodes = (); elements = (); charges = ()
             if fn == "single"
                 # check single methods (atstart=false)
@@ -52,7 +23,7 @@ END_CHARGE_DATA
             @test length(charges) == len[3]
 
             # check content
-            if fname == testfiles[2][1]
+            if fname == "test/simple.hmo"
                 @test nodes[1] == T[0, 0, 0]
                 @test nodes[2] == T[1, 2, 3]
                 @test nodes[3] == T[-2.00001, 1.337, 42]
@@ -68,11 +39,59 @@ END_CHARGE_DATA
                 @test charges[2].val == T(-999.9)
             end
         end
-    finally
-        [begin close(fh); rm(fn); end for (fn, fh, _) in testfiles]
     end
 end
 
 @testset "writehmo" begin
-    @test_skip writehmo
+    for T in testtypes
+        # empty model
+        model = Model{T, Triangle{T}}()
+        mktemp() do fname, fh
+            Format.writehmo(fh, model)
+            seekstart(fh)
+            model2 = Format.readhmo(fh, T)
+            @test model == model2
+        end
+
+        # small model
+        nodes = Vector{T}[[0, 0, 0], [1, 0, 0], [0, 1, 0], [0, 0, 1]]
+        elements = Triangle{T}[
+            Triangle(nodes[1], nodes[2], nodes[3]),
+            Triangle(nodes[1], nodes[3], nodes[4])
+        ]
+        charges = Charge{T}[
+            Charge(T[0, 0, 0, 1]...),
+            Charge(T[1, 1, 1, -1]...)
+        ]
+        model = Model(nodes, elements, charges)
+
+        mktemp() do fname, fh
+            Format.writehmo(fh, model)
+            seekstart(fh)
+            model2 = Format.readhmo(fh, T)
+            @test model == model2
+        end
+
+        mktemp() do fname, _
+            Format.writehmo(fname, model)
+            model2 = Format.readhmo(fname, T)
+            @test model == model2
+        end
+    end
+end
+
+@testset "readhmo/writehmo (IOBuffer)" begin
+    for T in testtypes
+        model = Format.readhmo(nessie_data_path("test/simple.hmo"), T)
+
+        # reading from an in-memory buffer
+        buf = IOBuffer(read(nessie_data_path("test/simple.hmo")))
+        @test Format.readhmo(buf, T) == model
+
+        # writing to an in-memory buffer
+        buf = IOBuffer()
+        @test Format.writehmo(buf, model) === nothing
+        seekstart(buf)
+        @test Format.readhmo(buf, T) == model
+    end
 end

@@ -1,14 +1,12 @@
 # =========================================================================================
 """
-    readstl(
-        stream::IOStream,
-              ::Type{T}=Float64
-    )
+    readstl(stream::IO, ::Type{T}=Float64)
 
 Reads a surface model from the given STL file.
 
 !!! note
-    This file type does not support charge models! Hence, the charge list of the returning `Model` object is empty and has to be set separately.
+    This file type does not support charge models! Hence, the charge list of the returning
+    `Model` object is empty and has to be set separately.
 
 # Specification
 <https://fabbers.com/tech/STL_Format>
@@ -18,23 +16,21 @@ Reads a surface model from the given STL file.
 
 # Alias
 
-    readstl(
-        fname::AbstractString,
-             ::Type{T}=Float64
-    )
+    readstl(fname::AbstractString, ::Type{T}=Float64)
 
-Reads the model using a file name rather than an `IOStream` object.
+Reads the model using a file name rather than an `IO` object.
 """
 function readstl(
-    stream::IOStream,
-          ::Type{T}=Float64
-    ) where T
+    stream::IO,
+    ::Type{T}=Float64
+) where T
     # skip header
     skip(stream, 80)
     # read number of triangles
     numelem = read(stream, UInt32)
     elements = Vector{Triangle{T}}(undef, numelem)
-    nodes = Set{Vector{T}}()
+    nodes = Vector{Vector{T}}()
+    nodeidx = Dict{Vector{T}, Int}()
 
     for i in 1:numelem
         skip(stream, 12) # skip normal (will be computed by props)
@@ -44,22 +40,20 @@ function readstl(
         skip(stream, 2)
 
         # make sure nodes with the same coordinates refer to the same object
-        v1 ∈ nodes || push!(nodes, v1)
-        v2 ∈ nodes || push!(nodes, v2)
-        v3 ∈ nodes || push!(nodes, v3)
-        elements[i] = Triangle(
-            getkey(nodes.dict, v1, v1),
-            getkey(nodes.dict, v2, v2),
-            getkey(nodes.dict, v3, v3)
-        )
+        for v in (v1, v2, v3)
+            haskey(nodeidx, v) && continue
+            push!(nodes, v)
+            nodeidx[v] = length(nodes)
+        end
+        elements[i] = Triangle(nodes[nodeidx[v1]], nodes[nodeidx[v2]], nodes[nodeidx[v3]])
     end
 
-    Model(collect(Vector{T}, nodes), elements)
+    Model(nodes, elements)
 end
 
 @inline function readstl(
     fname::AbstractString,
-         ::Type{T}=Float64
+    ::Type{T}=Float64
 ) where T
     open(fh -> readstl(fh, T), fname)
 end
@@ -67,10 +61,7 @@ end
 
 # =========================================================================================
 """
-    writestl(
-        stream::IOStream,
-        model ::Model{T, Triangle{T}}
-    )
+    writestl(stream::IO, model ::Model{T, Triangle{T}})
 
 Creates a binary STL file from a given surface model.
 
@@ -82,16 +73,13 @@ Creates a binary STL file from a given surface model.
 
 # Alias
 
-    writestl(
-        fname::AbstractString,
-        model::Model{T, Triangle{T}}
-    )
+    writestl(fname::AbstractString, model::Model{T, Triangle{T}})
 
-Creates the STL file by name rather than `IOStream` object.
+Creates the STL file by name rather than `IO` object.
 """
 function writestl(
-    stream::IOStream,
-    model ::Model{T, Triangle{T}}
+    stream::IO,
+    model::Model{T, Triangle{T}}
 ) where T
     # header (empty)
     write(stream, zeros(UInt8, 80))

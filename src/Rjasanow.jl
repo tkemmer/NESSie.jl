@@ -26,7 +26,7 @@ struct InSpace <: ObservationPosition end
 
 # =========================================================================================
 """
-    function _laplacepot(
+    _laplacepot(
         ptype::Type{<: PotentialType},
         ξ    ::AbstractVector{T},
         elem ::Triangle{T},
@@ -275,7 +275,9 @@ triangles and observation points `Ξ` [[Rja90]](@ref Bibliography).
 
 The first version of this function uses a vector as destination `dest`, where each element
 represents the dot product of the corresponding coefficient matrix row and the `fvals`
-vector.
+vector. These dot products are added to the existing values of `dest`, which thus needs to
+be initialized beforehand (e.g., with zeros). The second version overwrites all elements of
+the destination matrix `dest`.
 
 !!! note
     The result is premultiplied by 4π.

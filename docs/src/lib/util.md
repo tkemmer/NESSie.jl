@@ -5,10 +5,9 @@ Pages = ["util.md"]
 ```
 
 ```@docs
-    GeometryBasics.Rect
-    GeometryBasics.mesh
-    guess_domain
-    meshunion
-    nessie_data_path
-    obspoints_plane
+GeometryBasics.Rect
+GeometryBasics.mesh
+guess_domain
+nessie_data_path
+observation_grid
 ```

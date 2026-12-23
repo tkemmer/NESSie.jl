@@ -7,9 +7,6 @@
 Computes the given triangle's properties, that is, centroid, normal, distance to origin,
 and area. Returns the completely initialized Triangle as a copy.
 
-!!! warning
-    The given triangle remains unchanged!
-
 # Return type
 [`Triangle`](@ref)
 """
@@ -32,72 +29,6 @@ function props(elem::Triangle)
     area = vnorm / 2
 
     Triangle(elem.v1, elem.v2, elem.v3, center, normal, area, distorig)
-end
-
-
-# =========================================================================================
-"""
-    meshunion(
-        model1::Model{T, Tetrahedron{T}},
-        model2::Model{T, Tetrahedron{T}}
-    )
-
-Merges two volume models, e.g., the models of a protein and the solvent. Duplicate nodes
-(e.g., the nodes on the protein surface) are merged into a single node, duplicate elements
-and charges (if any) are retained as well as the system constants of the first model.
-
-# Return type
-[`Model{T, Tetrahedron{T}}`](@ref)
-
-!!! note
-    This function assumes that there are no duplicates within either of the node lists!
-"""
-function meshunion(
-        model1::Model{T, Tetrahedron{T}},
-        model2::Model{T, Tetrahedron{T}}
-    ) where T
-    # find nodes that are to be replaced (tbr)
-    obsolete = model1.nodes ∩ model2.nodes
-    indices = something.(indexin(obsolete, model1.nodes)) # Vector{Union{Nothing, Int}} -> Vector{Int}
-    tbr = Dict{Vector{T}, Int}(zip(obsolete, indices))
-
-    elements = copy(model1.elements)
-    for elem in model2.elements
-        v1 = haskey(tbr, elem.v1) ? model1.nodes[tbr[elem.v1]] : elem.v1
-        v2 = haskey(tbr, elem.v2) ? model1.nodes[tbr[elem.v2]] : elem.v2
-        v3 = haskey(tbr, elem.v3) ? model1.nodes[tbr[elem.v3]] : elem.v3
-        v4 = haskey(tbr, elem.v4) ? model1.nodes[tbr[elem.v4]] : elem.v4
-        push!(elements, Tetrahedron(v1, v2, v3, v4, elem.domain))
-    end
-
-    Model(
-        collect(Vector{T}, Set(model2.nodes) ∪ Set(model1.nodes)),
-        elements,
-        model1.charges ∪ model2.charges,
-        model1.params
-    )
-end
-
-
-# =========================================================================================
-"""
-    vertexnormals(model::Model{T, Triangle{T}})
-
-Returns a vector containing the normal vectors of the given model's vertices.
-
-# Return type
-`Vector{Vector{T}}`
-"""
-function vertexnormals(model::Model{T, Triangle{T}}) where T
-    revidx = _reverseindex(model.nodes)
-    normals = Vector{T}[zeros(T, 3) for _ in 1:length(model.nodes)]
-    count = zeros(T, length(model.nodes))
-    @inbounds for elem in model.elements, node in (elem.v1, elem.v2, elem.v3)
-        idx = revidx[node]
-        count[idx] += 1
-        normals[idx] .+= (elem.normal .- normals[idx]) ./ count[idx]
-    end
-    normals
 end
 
 
@@ -132,9 +63,9 @@ julia> _pluseye!(m, 2.0)
 ```
 """
 @inline function _pluseye!(
-        m::AbstractMatrix{T},
-        α::T=one(T)
-    ) where T
+    m::AbstractMatrix{T},
+    α::T=one(T)
+) where T
     @inbounds for i in 1:min(size(m)...)
         m[i, i] += α
     end
@@ -164,12 +95,12 @@ end
 # =========================================================================================
 """
     _seek(
-        fh         ::IOStream,
+        fh         ::IO,
         prefix     ::AbstractString,
         skiptheline::Bool = true
     )
 
-Fast-forwards an IOStream to the next line starting with the given `prefix`. In case there
+Fast-forwards an IO stream to the next line starting with the given `prefix`. In case there
 is no such line, the stream handle will be set to EOF.
 
 # Arguments
@@ -178,7 +109,7 @@ is no such line, the stream handle will be set to EOF.
 # Return type
 `Nothing`
 """
-function _seek(fh::IOStream, prefix::AbstractString, skiptheline::Bool=true)
+function _seek(fh::IO, prefix::AbstractString, skiptheline::Bool=true)
     m = -1
     found = false
     while !eof(fh)
@@ -206,11 +137,11 @@ and `vnorm`, respectively.
 `T`
 """
 @inline function _cos(
-        u    ::AbstractVector{T},
-        v    ::AbstractVector{T},
-        unorm::T=_norm(u),
-        vnorm::T=_norm(v)
-    ) where T
+    u::AbstractVector{T},
+    v::AbstractVector{T},
+    unorm::T=_norm(u),
+    vnorm::T=_norm(v)
+) where T
     _dot(u, v) / (unorm * vnorm)
 end
 
@@ -252,10 +183,10 @@ same orientation, ``0`` if at least one of the vectors is zero, and ``-1`` other
 `T`
 """
 @inline function _sign(
-        u::AbstractVector{T},
-        v::AbstractVector{T},
-        n::AbstractVector{T}
-    ) where T
+    u::AbstractVector{T},
+    v::AbstractVector{T},
+    n::AbstractVector{T}
+) where T
     # Devectorized version of sign((u1 × u2) ⋅ normal)
     sign(
         (u[2]*v[3] - u[3]*v[2]) * n[1] +
@@ -298,10 +229,10 @@ Devectorized computation of `(u-v)⋅n`.
 `T`
 """
 @inline function ddot(
-        u::AbstractVector{T},
-        v::AbstractVector{T},
-        n::AbstractVector{T}
-    ) where T
+    u::AbstractVector{T},
+    v::AbstractVector{T},
+    n::AbstractVector{T}
+) where T
     (u[1] - v[1]) * n[1] + (u[2] - v[2]) * n[2] + (u[3] - v[3]) * n[3]
 end
 
@@ -354,42 +285,43 @@ end
 
 # =========================================================================================
 """
-    obspoints_plane(
-        a  ::AbstractVector{T},
-        b  ::AbstractVector{T},
-        c  ::AbstractVector{T},
-        nba::Int,
-        nbc::Int
+    observation_grid(
+        origin::AbstractVector{T},
+        a     ::AbstractVector{T},
+        b     ::AbstractVector{T},
+        dims  ::NTuple{2, Int}
     )
 
-Generates `nba` ⋅ `nbc` evenly distributed observation points on the parallelogram with the
-sides ``\\overline{BA}`` and ``\\overline{BC}`` and `a`, `b`, `c` being the location vectors
-to the points ``A``, ``B``, and ``C``, respectively.
+Generates an `na` × `nb` matrix of evenly distributed observation points on the
+parallelogram spanned by the corner `origin` and its two adjacent corners `a` and `b`,
+with `(na, nb) = dims`.
 
-# Arguments
- * `nba`   Number of observation points along ``\\overline{BA}``
- * `nbc`   Number of observation points along ``\\overline{BC}``
+Point `[i, j]` is located `(i - 1) / (na - 1)` of the way from `origin` towards `a` and
+`(j - 1) / (nb - 1)` of the way from `origin` towards `b`. In particular, `[1, 1]` is
+`origin`, `[end, 1]` is `a`, `[1, end]` is `b`, and `[end, end]` is the corner opposite
+to `origin`. If `na` (`nb`) is `1`, all points are located on the edge between `origin`
+and `b` (`a`).
 
 # Return type
-`Generator -> Vector{T}`
+`Matrix{Vector{T}}`
 
 # Example
 ```julia
-for Ξ in obspoints_plane(...)
-    for ξ in Ξ
-        ...
-    end
-end
+Ξ = observation_grid([-10., 0, -10], [10., 0, -10], [-10., 0, 10], (200, 200))
+φ = espotential(Ξ, bem)  # 200 × 200 matrix
 ```
 """
-@inline function obspoints_plane(
-        a  ::AbstractVector{T},
-        b  ::AbstractVector{T},
-        c  ::AbstractVector{T},
-        nba::Int,
-        nbc::Int
-    ) where T
-    (LinRange(ξ, c .+ (ξ .- b), nbc) for ξ in LinRange(b, a, nba))
+function observation_grid(
+    origin::AbstractVector{T},
+    a::AbstractVector{T},
+    b::AbstractVector{T},
+    dims::NTuple{2, Int}
+) where T
+    u = a .- origin
+    v = b .- origin
+    # LinRange(0, 1, 1) throws, so a single point is placed at 0 explicitly
+    steps(n) = LinRange(zero(T), n == 1 ? zero(T) : one(T), n)
+    [origin .+ s .* u .+ t .* v for s in steps(dims[1]), t in steps(dims[2])]
 end
 
 
@@ -404,15 +336,14 @@ The domain is determined based on the relative position to the triangle with the
 centroid.
 
 # Supported keyword arguments
- - `surface_margin::T = 1e-3` maximum |cos| ⋅ norm allowed between the vector from the
-   closest triangle's centroid to ξ and the triangle's unit normal vector before ξ is no
-   longer considered to be part of the Γ domain.
+ - `surface_margin::T = 1e-6` maximum (absolute) distance in Å between ξ and the plane of
+   the triangle with the closest centroid for ξ to be considered part of the Γ domain.
 
 # Return type
 `Symbol` (`:Ω`, `:Σ`, or `:Γ`)
 
-## Alias
-    guess_domain(Ξ::Vector{Vector{T}}, model::Model{T, Triangle{T}})
+# Alias
+    guess_domain(Ξ::AbstractArray{Vector{T}}, model::Model{T, Triangle{T}})
 
 Determines the domain of each observation point `ξ` ∈ `Ξ`.
 """
@@ -427,7 +358,7 @@ function guess_domain(
 end
 
 @inline function guess_domain(
-    Ξ::Union{<: AbstractVector{Vector{T}}, <: Base.Generator},
+    Ξ::Union{<: AbstractArray{Vector{T}}, <: Base.Generator},
     model::Model{T, Triangle{T}};
     kwargs...
 ) where T
@@ -497,14 +428,17 @@ function _generate_sphere(
 ) where T <: AbstractFloat
     fname = "$(tempname(cleanup = false)).msh"
     gmsh.initialize()
-    gmsh.model.add("sphere")
-    gmsh.model.occ.addSphere(center..., radius)
-    gmsh.model.occ.synchronize()
-    gmsh.option.setNumber("Mesh.CharacteristicLengthMin", lc_min)
-    gmsh.option.setNumber("Mesh.CharacteristicLengthMax", lc_max)
-    gmsh.model.mesh.generate(2)
-    gmsh.write(fname)
-    gmsh.finalize()
+    try
+        gmsh.model.add("sphere")
+        gmsh.model.occ.addSphere(center..., radius)
+        gmsh.model.occ.synchronize()
+        gmsh.option.setNumber("Mesh.CharacteristicLengthMin", lc_min)
+        gmsh.option.setNumber("Mesh.CharacteristicLengthMax", lc_max)
+        gmsh.model.mesh.generate(2)
+        gmsh.write(fname)
+    finally
+        gmsh.finalize()
+    end
 
     model = Model(FileIO.load(fname; pointtype = _pointtype(T)))
     try
@@ -603,29 +537,17 @@ end
 
 const _axpy! = BLAS.axpy!
 
-@inline _gemm(
-    α::T,
-    a::AbstractMatrix{T},
-    b::AbstractMatrix{T},
-) where T = BLAS.gemm('N', 'N', α, a, b)
-
-@inline _gemv(
+@inline _gemv!(
     α::T,
     m::AbstractMatrix{T},
-    v::AbstractVector{T}
-) where T = BLAS.gemv('N', α, m, v)
-
-@inline _gemv!(
-    α   ::T,
-    m   ::AbstractMatrix{T},
-    v   ::AbstractVector{T},
-    β   ::T,
+    v::AbstractVector{T},
+    β::T,
     dest::AbstractVector{T}
 ) where T = BLAS.gemv!('N', α, m, v, β, dest)
 
 @inline _gemv!(
-    α   ::T,
-    m   ::AbstractMatrix{T},
-    v   ::AbstractVector{T},
+    α::T,
+    m::AbstractMatrix{T},
+    v::AbstractVector{T},
     dest::AbstractVector{T}
 ) where T = _gemv!(α, m, v, one(T), dest)

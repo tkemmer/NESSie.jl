@@ -126,9 +126,9 @@ Computes quadrature points and weights for the given triangle.
 """
 @auto_hash_equals struct TriangleQuad{T} <: ElementQuad{T}
     """Given element"""
-    elem   ::Triangle{T}
+    elem::Triangle{T}
     """Quadrature points on the given element as 3xN matrix"""
-    qpts   ::Matrix{T}
+    qpts::Matrix{T}
     """Weights for the quadrature points"""
     weights::Vector{T}
 end

@@ -26,7 +26,7 @@ end
 # =========================================================================================
 # Documented in bem/local.jl
 function _solve_explicit(
-         ::Type{NonlocalES},
+    ::Type{NonlocalES},
     model::Model{T, Triangle{T}}
 ) where T
     # convenient access
@@ -138,7 +138,7 @@ function _solve_explicit(
     axpy!(εΩ/ε∞, buffer, m32)
 
     # solve system
-    cauchy = m \ rhs
+    cauchy = lu!(m) \ rhs
 
     NonlocalBEMResult(
         model,
@@ -187,9 +187,9 @@ struct NonlocalSystemMatrix{T} <: AbstractArray{T, 2}
     params::Option{T}
 
     function NonlocalSystemMatrix{T}(
-        Ξ       ::Vector{Vector{T}},
+        Ξ::Vector{Vector{T}},
         elements::Vector{Triangle{T}},
-        params  ::Option{T}
+        params::Option{T}
     ) where T
         V, K = _get_laplace_matrices(Ξ, elements)
         Vy, Ky = _get_yukawa_matrices(Ξ, elements, yukawa(params))
@@ -198,9 +198,9 @@ struct NonlocalSystemMatrix{T} <: AbstractArray{T, 2}
 end
 
 @inline function NonlocalSystemMatrix(
-    Ξ       ::Vector{Vector{T}},
+    Ξ::Vector{Vector{T}},
     elements::Vector{Triangle{T}},
-    params  ::Option{T}
+    params::Option{T}
 ) where T
     NonlocalSystemMatrix{T}(Ξ, elements, params)
 end
@@ -254,7 +254,7 @@ end
 # =========================================================================================
 # Documented in bem/local.jl
 function _solve_implicit(
-         ::Type{NonlocalES},
+    ::Type{NonlocalES},
     model::Model{T, Triangle{T}};
     kwargs...
 ) where T

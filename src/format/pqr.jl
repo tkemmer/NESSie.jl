@@ -1,9 +1,6 @@
 # =========================================================================================
 """
-    readpqr(
-        stream::IOStream,
-              ::Type{T}=Float64
-    )
+    readpqr(stream::IO, ::Type{T}=Float64)
 
 Reads a charge model from the given PQR file.
 
@@ -17,25 +14,25 @@ Reads a charge model from the given PQR file.
 
     readpqr(fname::AbstractString, ::Type{T}=Float64)
 
-Reads the charge model using a file name rather than a `IOStream` object.
+Reads the charge model using a file name rather than an `IO` object.
 """
 function readpqr(
-        stream::IOStream,
-              ::Type{T}=Float64
-    ) where T <: AbstractFloat
+    stream::IO,
+    ::Type{T}=Float64
+) where T <: AbstractFloat
     charges = Charge{T}[]
     for line in eachline(stream)
         startswith(line, "ATOM") || continue # skip remarks and water molecules
-        vals = map(e -> parse(T, e), split(line)[end-4:end-1])
-        vals[4] == 0 && continue             # skip zero charges
+        vals = parse.(T, split(line)[end-4:end-1])
+        iszero(vals[4]) && continue          # skip zero charges
         push!(charges, Charge(vals...))
     end
     charges
 end
 
 @inline function readpqr(
-        fname::AbstractString,
-             ::Type{T}=Float64
-    ) where T
+    fname::AbstractString,
+    ::Type{T}=Float64
+) where T
     open(fh -> readpqr(fh, T), fname)
 end

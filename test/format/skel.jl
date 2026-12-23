@@ -8,10 +8,9 @@
                 Triangle(nodes[1], nodes[2], nodes[4])
             ]
         )
-        (fname, fh) = mktemp()
-        try
+        mktemp() do _, fh
             Format.writeskel(fh, model)
-            seek(fh, 0)
+            seekstart(fh)
             @test readline(fh) == "SKEL"
             @test split(readline(fh)) == ["4", "2"]
             for node in nodes
@@ -21,9 +20,6 @@
             @test split(readline(fh)) == ["4", "0", "1", "3", "0"]
             @test strip(readline(fh)) == ""
             @test eof(fh)
-        finally
-            close(fh)
-            rm(fname)
         end
     end
 end
@@ -38,10 +34,9 @@ end
                 Tetrahedron(nodes[1], nodes[2], nodes[3], nodes[5])
             ]
         )
-        (fname, fh) = mktemp()
-        try
+        mktemp() do _, fh
             Format.writeskel(fh, model)
-            seek(fh, 0)
+            seekstart(fh)
             @test readline(fh) == "SKEL"
             @test split(readline(fh)) == ["5", "2"]
             for node in nodes
@@ -51,9 +46,6 @@ end
             @test split(readline(fh)) == ["7", "0", "1", "2", "4", "1", "4", "0"]
             @test strip(readline(fh)) == ""
             @test eof(fh)
-        finally
-            close(fh)
-            rm(fname)
         end
     end
 end

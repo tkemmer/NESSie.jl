@@ -2,7 +2,7 @@
 """
     rfenergy(::XieTestModel{T})
 
-Computes the local or nonlocal reaction field energy W* as
+Computes the local or nonlocal reaction field energy W*
 ```math
 W^* = ∫φ^* ρ \\quad dΩ
 ```
@@ -25,10 +25,10 @@ end
 # =========================================================================================
 """
     espotential(ξ::Vector{T}, xie::XieTestModel{T})
-    espotential(Ξ::AbstractVector{Vector{T}}, xie::XieTestModel{T})
+    espotential(Ξ::AbstractArray{Vector{T}}, xie::XieTestModel{T})
 
 Computes the local or nonlocal electrostatic potential(s) at the given observation point(s)
-ξ (Ξ) for the given Xie test model.
+ξ (Ξ).
 
 The electrostatic potential is computed as the sum of the corresponding
 [reaction field potential](@ref rfpotential) and the [molecular potential](@ref molpotential).
@@ -40,18 +40,18 @@ See [`molpotential`](@ref)
 ``V = \\frac{C}{F}``
 
 # Return type
-`T` or `Vector{T}`
+`T` or `Array{T}`
 
 # Alias
     espotential(domain::Symbol, ξ::Vector{T}, xie::XieTestModel{T})
-    espotential(domain::Symbol, Ξ::AbstractVector{Vector{T}}, xie::XieTestModel{T})
+    espotential(domain::Symbol, Ξ::AbstractArray{Vector{T}}, xie::XieTestModel{T})
 
 Computes the electrostatic potential(s) for the given observation point(s) ξ (Ξ) and the
 given domain `:Ω`, `:Σ`, or `:Γ`.
 """
 @inline function NESSie.espotential(
     domain::Symbol,
-    ξorΞ::Union{Vector{T}, <: AbstractVector{Vector{T}}, <: Base.Generator},
+    ξorΞ::Union{Vector{T}, <: AbstractArray{Vector{T}}, <: Base.Generator},
     xie::XieTestModel{T};
     kwargs...
 ) where T
@@ -72,7 +72,7 @@ end
 end
 
 @inline function NESSie.espotential(
-    Ξ::Union{<: AbstractVector{Vector{T}}, <: Base.Generator},
+    Ξ::Union{<: AbstractArray{Vector{T}}, <: Base.Generator},
     xie::XieTestModel{T};
     kwargs...
 ) where T
@@ -84,11 +84,10 @@ end
 """
     molpotential(ξ::Vector{T}, xie::XieSphere{T})
     molpotential(ξ::Vector{T}, xie::XieTestModel{T})
-    molpotential(Ξ::AbstractVector{Vector{T}}, xie::XieSphere{T})
-    molpotential(Ξ::AbstractVector{Vector{T}}, xie::XieTestModel{T})
+    molpotential(Ξ::AbstractArray{Vector{T}}, xie::XieSphere{T})
+    molpotential(Ξ::AbstractArray{Vector{T}}, xie::XieTestModel{T})
 
-Computes the molecular potential(s) at the given observation point(s) ξ (Ξ) for the given
-Xie sphere or Xie test model.
+Computes the molecular potential(s) at the given observation point(s) ξ (Ξ).
 
 # Supported keyword arguments
  - `tolerance::T = 1e-10` minimum distance assumed between any observation point and point
@@ -98,10 +97,10 @@ Xie sphere or Xie test model.
 ``V = \\frac{C}{F}``
 
 # Return type
-`T` or `Vector{T}`
+`T` or `Array{T}`
 """
 @inline function NESSie.molpotential(
-    ξorΞ::Union{Vector{T}, <: AbstractVector{Vector{T}}, <: Base.Generator},
+    ξorΞ::Union{Vector{T}, <: AbstractArray{Vector{T}}, <: Base.Generator},
     xie::Union{XieSphere{T}, <: XieTestModel{T}};
     kwargs...
 ) where T
@@ -112,10 +111,10 @@ end
 # =========================================================================================
 """
     rfpotential(ξ::Vector{T}, xie::XieTestModel{T})
-    rfpotential(Ξ::AbstractVector{Vector{T}}, xie::XieTestModel{T})
+    rfpotential(Ξ::AbstractArray{Vector{T}}, xie::XieTestModel{T})
 
 Computes the local or nonlocal reaction field potential(s) at the given observation point(s)
-ξ (Ξ) for the given Xie test model.
+ξ (Ξ).
 
 # Supported keyword arguments
 See [`molpotential`](@ref)
@@ -124,18 +123,18 @@ See [`molpotential`](@ref)
 ``V = \\frac{C}{F}``
 
 # Return type
-`T` or `Vector{T}`
+`T` or `Array{T}`
 
 # Alias
     rfpotential(domain::Symbol, ξ::Vector{T}, xie::XieTestModel{T})
-    rfpotential(domain::Symbol, Ξ::AbstractVector{Vector{T}}, xie::XieTestModel{T})
+    rfpotential(domain::Symbol, Ξ::AbstractArray{Vector{T}}, xie::XieTestModel{T})
 
 Computes the reaction field potential(s) for the given observation point(s) ξ (Ξ) and the
 given domain `:Ω`, `:Σ`, or `:Γ`.
 """
 @inline function NESSie.rfpotential(
     domain::Symbol,
-    ξorΞ::Union{Vector{T}, <: AbstractVector{Vector{T}}, <: Base.Generator},
+    ξorΞ::Union{Vector{T}, <: AbstractArray{Vector{T}}, <: Base.Generator},
     xie::XieTestModel{T};
     kwargs...
 ) where T
@@ -156,7 +155,7 @@ end
 end
 
 @inline function NESSie.rfpotential(
-    Ξ::Union{<: AbstractVector{Vector{T}}, <: Base.Generator},
+    Ξ::Union{<: AbstractArray{Vector{T}}, <: Base.Generator},
     xie::XieTestModel{T};
     kwargs...
 ) where T
@@ -183,7 +182,7 @@ ignores the ``ε_∞`` value of its parameters.
 # =========================================================================================
 """
     _espotential_Ω(ξ::Vector{T}, xie::XieTestModel{T})
-    _espotential_Ω(Ξ::AbstractVector{Vector{T}}, xie::XieTestModel{T})
+    _espotential_Ω(Ξ::AbstractArray{Vector{T}}, xie::XieTestModel{T})
 
 Computes the local or nonlocal electrostatic potential for (an) observation point(s) ξ (Ξ)
 inside the test model sphere.
@@ -195,10 +194,10 @@ See [`molpotential`](@ref)
 ``V = \\frac{C}{F}``
 
 # Return type
-`T` or `Vector{T}`
+`T` or `Array{T}`
 """
 @inline function _espotential_Ω(
-    ξorΞ::Union{Vector{T}, <: AbstractVector{Vector{T}}, <: Base.Generator},
+    ξorΞ::Union{Vector{T}, <: AbstractArray{Vector{T}}, <: Base.Generator},
     xie::XieTestModel{T};
     kwargs...
 ) where T
@@ -209,7 +208,7 @@ end
 # =========================================================================================
 """
     _rfpotential_Ω(ξ::Vector{T}, xie::XieTestModel{T})
-    _rfpotential_Ω(Ξ::AbstractVector{Vector{T}}, xie::XieTestModel{T})
+    _rfpotential_Ω(Ξ::AbstractArray{Vector{T}}, xie::XieTestModel{T})
 
 Computes the local or nonlocal reaction field potential for (an) observation point(s) ξ (Ξ)
 inside the test model sphere.
@@ -218,49 +217,27 @@ inside the test model sphere.
 ``V = \\frac{C}{F}``
 
 # Return type
-`T` or `Vector{T}`
+`T` or `Array{T}`
 """
 function _rfpotential_Ω(
     ξ::Vector{T},
     xie::XieTestModel{T}
 ) where T
-    a  = xie.radius
-    λ  = xie.params.λ
-    εΩ = xie.params.εΩ
-    εΣ = xie.params.εΣ
-    ε∞ = _ε∞(xie)
     M₃ = xie.M₃
     r  = _norm(ξ)
 
     φ = zero(T)
     for (qi, q) in enumerate(xie.charges)   # Eq. (17a)
 
-        # if q is close to the origin, all coefficients for n > 0 vanish (r^n = 0), and
-        # the angle between ξ and q.pos is undefined; use only the first term instead
-        if _norm(q.pos) < 1e-10 && xie isa NonlocalXieModel2
+        # if ξ or q is close to the origin, all terms for n > 0 vanish (r^n = 0 or all
+        # coefficients for n > 0 vanish) and the angle between ξ and q.pos is undefined;
+        # use only the first term instead
+        if r < T(1e-10) || _norm(q.pos) < T(1e-10)
             φ += M₃[1, qi] * q.val
-            continue
-        end
-
-        # if q is close to the origin, compute the nonlocal Born potential of the first
-        # nonlocal test model (or, with ε∞ = εΣ, the local Born potential)
-        # Note: this test model uses a different definition than our Born implementation
-        # https://doi.org/10.4208/cicp.170811.211011s
-        if _norm(q.pos) < 1e-10
-            _term1 = (a * εΣ + λ * (εΩ - εΣ) * sinh(a / λ)) / (
-                (a * √(ε∞ * εΣ) + λ * (ε∞ - εΣ)) * sinh(a / λ) + a * εΣ * cosh(a / λ)
-            )
-            _term2 = (εΩ - εΣ - (ε∞ - εΣ) * _term1) / a / εΣ
-            φ += q.val / T(4π) / εΩ * _term2
             continue
         end
 
         # otherwise, use Eq. (18)/(38a)
-        # if ξ is close to the origin, all terms for n > 0 become negligible
-        if r < T(1e-10)
-            φ += M₃[1, qi] * q.val
-            continue
-        end
 
         P = legendre(xie.len, _cos(ξ, q.pos, r))
         φj = zero(T)
@@ -274,7 +251,7 @@ function _rfpotential_Ω(
 end
 
 @inline function _rfpotential_Ω(
-    Ξ::Union{<: AbstractVector{Vector{T}}, <: Base.Generator},
+    Ξ::Union{<: AbstractArray{Vector{T}}, <: Base.Generator},
     xie::XieTestModel{T}
 ) where T
     collect(T, _rfpotential_Ω(ξ, xie) for ξ in Ξ)
@@ -284,7 +261,7 @@ end
 # =========================================================================================
 """
     _espotential_Σ(ξ::Vector{T}, xie::XieTestModel{T})
-    _espotential_Σ(Ξ::AbstractVector{Vector{T}}, xie::XieTestModel{T})
+    _espotential_Σ(Ξ::AbstractArray{Vector{T}}, xie::XieTestModel{T})
 
 Computes the local or nonlocal electrostatic potential for (an) observation point(s) ξ (Ξ)
 outside the test model sphere.
@@ -296,44 +273,30 @@ See [`molpotential`](@ref)
 ``V = \\frac{C}{F}``
 
 # Return type
-`T` or `Vector{T}`
+`T` or `Array{T}`
 """
 function _espotential_Σ(
     ξ::Vector{T},
     xie::XieTestModel{T};
     tolerance::T = T(1e-10)
 ) where T
-    a  = xie.radius
     λ  = xie.params.λ
-    εΩ = xie.params.εΩ
     εΣ = xie.params.εΣ
     ε∞ = _ε∞(xie)
     M₁ = xie.M₁
     M₂ = xie.M₂
     κ  = λ \ √(εΣ/ε∞)
-    r  = _norm(ξ)
+    r  = max(_norm(ξ), tolerance)
 
     kᵣ = spherical_besselk(xie.len, κ * r)
 
     φ = zero(T)
     for (qi, q) in enumerate(xie.charges)   # Eq. (17a)
 
-        # if q is close to the origin, all coefficients for n > 0 vanish (r^n = 0), and
-        # the angle between ξ and q.pos is undefined; use only the first term instead
-        if _norm(q.pos) < 1e-10 && xie isa NonlocalXieModel2
+        # if q is close to the origin, all coefficients for n > 0 vanish and the angle
+        # between ξ and q.pos is undefined; use only the first term instead
+        if _norm(q.pos) < T(1e-10)
             φ += ((ε∞ - εΣ)/ε∞ * M₂[1, qi] * kᵣ(0) + M₁[1, qi] / r) * q.val
-            continue
-        end
-
-        # if q is close to the origin, compute the nonlocal Born potential of the first
-        # nonlocal test model (or, with ε∞ = εΣ, the local Born potential)
-        # Note: this test model uses a different definition than our Born implementation
-        # https://doi.org/10.4208/cicp.170811.211011s
-        if _norm(q.pos) < 1e-10
-            _term1 = exp(κ * a) * (εΣ - ε∞)/εΩ * (a * εΣ + λ * (εΩ - εΣ) * sinh(a / λ))
-            _term2 = (a * √(ε∞ * εΣ) + λ *(ε∞ - εΣ)) * sinh(a / λ) + a * εΣ * cosh(a / λ)
-            _term3 = _term1 / _term2 * exp(-κ * r)
-            φ += (1 + _term3) / εΣ * q.val / T(4π) / max(r, tolerance)
             continue
         end
 
@@ -351,7 +314,7 @@ function _espotential_Σ(
 end
 
 @inline function _espotential_Σ(
-    Ξ::Union{<: AbstractVector{Vector{T}}, <: Base.Generator},
+    Ξ::Union{<: AbstractArray{Vector{T}}, <: Base.Generator},
     xie::XieTestModel{T};
     kwargs...
 ) where T
@@ -362,7 +325,7 @@ end
 # =========================================================================================
 """
     _rfpotential_Σ(ξ::Vector{T}, xie::XieTestModel{T})
-    _rfpotential_Σ(Ξ::AbstractVector{Vector{T}}, xie::XieTestModel{T})
+    _rfpotential_Σ(Ξ::AbstractArray{Vector{T}}, xie::XieTestModel{T})
 
 Computes the local or nonlocal reaction field potential for (an) observation point(s) ξ (Ξ)
 outside the test model sphere.
@@ -374,10 +337,10 @@ See [`molpotential`](@ref)
 ``V = \\frac{C}{F}``
 
 # Return type
-`T` or `Vector{T}`
+`T` or `Array{T}`
 """
 @inline function _rfpotential_Σ(
-    ξorΞ::Union{Vector{T}, <: AbstractVector{Vector{T}}, <: Base.Generator},
+    ξorΞ::Union{Vector{T}, <: AbstractArray{Vector{T}}, <: Base.Generator},
     xie::XieTestModel{T};
     kwargs...
 ) where T

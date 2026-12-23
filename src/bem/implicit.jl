@@ -1,10 +1,10 @@
 # =========================================================================================
 """
-    struct Kfun{T} <: InteractionFunction{Vector{T}, Triangle{T}, T} end
+    struct Kfun{T} <: InteractionFunction{T, Tuple{Vector{T}, Triangle{T}}} end
 
 Interaction function for an implicit representation of potential matrix `K`.
 """
-struct Kfun{T} <: InteractionFunction{Vector{T}, Triangle{T}, T} end
+struct Kfun{T} <: InteractionFunction{T, Tuple{Vector{T}, Triangle{T}}} end
 
 @inline function (f::Kfun{T})(ξ::Vector{T}, elem::Triangle{T}; kwargs...) where T
     Rjasanow.laplacecoll(DoubleLayer, ξ, elem; kwargs...)
@@ -13,13 +13,13 @@ end
 
 # =========================================================================================
 """
-    struct Kyfun{T} <: InteractionFunction{Vector{T}, Triangle{T}, T}
+    struct Kyfun{T} <: InteractionFunction{T, Tuple{Vector{T}, TriangleQuad{T}}}
         yuk::T   # exponent of the Yukawa operator's fundamental solution
     end
 
 Interaction function for an implicit representation of potential matrix `Kʸ`.
 """
-struct Kyfun{T} <: InteractionFunction{Vector{T}, TriangleQuad{T}, T}
+struct Kyfun{T} <: InteractionFunction{T, Tuple{Vector{T}, TriangleQuad{T}}}
     """Exponent of the Yukawa operator's fundamental solution"""
     yuk::T
 end
@@ -31,11 +31,11 @@ end
 
 # =========================================================================================
 """
-    struct Vfun{T} <: InteractionFunction{Vector{T}, Triangle{T}, T} end
+    struct Vfun{T} <: InteractionFunction{T, Tuple{Vector{T}, Triangle{T}}} end
 
 Interaction function for an implicit representation of potential matrix `V`.
 """
-struct Vfun{T} <: InteractionFunction{Vector{T}, Triangle{T}, T} end
+struct Vfun{T} <: InteractionFunction{T, Tuple{Vector{T}, Triangle{T}}} end
 
 @inline function (f::Vfun{T})(ξ::Vector{T}, elem::Triangle{T}; kwargs...) where T
     Rjasanow.laplacecoll(SingleLayer, ξ, elem; kwargs...)
@@ -44,13 +44,13 @@ end
 
 # =========================================================================================
 """
-    struct Vyfun{T} <: InteractionFunction{Vector{T}, Triangle{T}, T}
+    struct Vyfun{T} <: InteractionFunction{T, Tuple{Vector{T}, TriangleQuad{T}}}
         yuk::T   # exponent of the Yukawa operator's fundamental solution
     end
 
 Interaction function for an implicit representation of potential matrix `Vʸ`.
 """
-struct Vyfun{T} <: InteractionFunction{Vector{T}, TriangleQuad{T}, T}
+struct Vyfun{T} <: InteractionFunction{T, Tuple{Vector{T}, TriangleQuad{T}}}
     """Exponent of the Yukawa operator's fundamental solution"""
     yuk::T
 end
@@ -75,7 +75,7 @@ potential matrices `V` and `K` for the given observation points and surface elem
 (https://tkemmer.github.io/ImplicitArrays.jl/stable/#ImplicitArrays.InteractionMatrix)
 """
 @inline function _get_laplace_matrices(
-    Ξ       ::Vector{Vector{T}},
+    Ξ::Vector{Vector{T}},
     elements::Vector{Triangle{T}}
 ) where T
     V = InteractionMatrix(Ξ, elements, Vfun{T}())
@@ -229,8 +229,8 @@ end
 
 @inline function LinearAlgebra.mul!(
     dst::AbstractArray{T, 1},
-    A  ::_ImplicitBEMMatrix{T},
-    B  ::AbstractArray{T}
+    A::_ImplicitBEMMatrix{T},
+    B::AbstractArray{T}
 ) where T
     dst .= A * B
 end

@@ -1,28 +1,12 @@
-testfiles = ((mktemp()..., mktemp()..., (0,0)), # empty file
-            (mktemp()..., mktemp()..., (3,2))) # dummy file
-
-write(testfiles[2][2], """
-# MSMS solvent excluded surface vertices
-#vertex #sphere density probe_r
-x  x  x  x
-0.0 0.0 0.0 x x x x x x
-1.0 2.0 3.0 x x x x x x
--2.00001 1.337 42.0 x x x x x x
-""")
-
-write(testfiles[2][4], """
-# MSMS solvent excluded surface faces
-#faces  #sphere density probe_r
-x  x  x  x
-1 2 3 x x
-2 3 1 x x
-""")
-
 @testset "readmsms" begin
-    try
-        for (fnamev, fv, fnamef, ff, len) in testfiles, fn in ("single", "bulk"), T in testtypes
-            seekstart(fv)
-            seekstart(ff)
+    testfiles = (
+        ("test/empty", "test/empty", (0, 0)),
+        ("test/simple.vert", "test/simple.face", (3, 2))
+    )
+    for (fnamev, fnamef, len) in testfiles, fn in ("single", "bulk"), T in testtypes
+        fv = open(nessie_data_path(fnamev))
+        ff = open(nessie_data_path(fnamef))
+        try
             nodes = (); elements = ()
             if fn == "single"
                 # check single methods
@@ -41,7 +25,7 @@ x  x  x  x
             @test length(elements) == len[2]
 
             # check content
-            if fnamev == testfiles[2][1]
+            if fnamev == "test/simple.vert"
                 @test nodes[1] == T[0, 0, 0]
                 @test nodes[2] == T[1, 2, 3]
                 @test nodes[3] == T[-2.00001, 1.337, 42]
@@ -52,8 +36,37 @@ x  x  x  x
                 @test elements[2].v2 === nodes[3]
                 @test elements[2].v3 === nodes[1]
             end
+        finally
+            close(fv)
+            close(ff)
         end
-    finally
-        [begin close(fv); rm(fnamev); close(ff); rm(fnamef) end for (fnamev, fv, fnamef, ff, _) in testfiles]
+    end
+end
+
+@testset "readmsms (file name)" begin
+    for T in testtypes
+        # file extensions are appended automatically
+        model = Format.readmsms(nessie_data_path("test/simple"), T)
+        @test model isa Model{T, Triangle{T}}
+        @test model.nodes == Vector{T}[[0, 0, 0], [1, 2, 3], [-2.00001, 1.337, 42]]
+        @test length(model.elements) == 2
+        @test model.elements[1].v1 === model.nodes[1]
+        @test model.elements[1].v2 === model.nodes[2]
+        @test model.elements[1].v3 === model.nodes[3]
+        @test model.elements[2].v1 === model.nodes[2]
+        @test model.elements[2].v2 === model.nodes[3]
+        @test model.elements[2].v3 === model.nodes[1]
+    end
+
+    # default type
+    @test Format.readmsms(nessie_data_path("test/simple")) isa Model{Float64, Triangle{Float64}}
+end
+
+@testset "readmsms (IOBuffer)" begin
+    for T in testtypes
+        model = Format.readmsms(nessie_data_path("test/simple"), T)
+        fv = IOBuffer(read(nessie_data_path("test/simple.vert")))
+        ff = IOBuffer(read(nessie_data_path("test/simple.face")))
+        @test Format.readmsms(fv, ff, T) == model
     end
 end

@@ -16,7 +16,7 @@ end
 
 const εΩ = 2.               # dielectric constant (protein)
 const εΣ = 80.              # dielectric constant (solvent)
-const ε∞ = 1.8              # dielectric bulk response (solvent)
+const ε∞ = 1.8              # high-frequency dielectric response (solvent)
 const λ  = 15.              # correlation length (Å)
 const radius = 1.           # test model sphere radius (Å)
 const numiter = 20          # number of iterations (test model)
@@ -25,9 +25,9 @@ const grid = 40             # grid resolution (grid x grid)
 const fpqr = "xie/2LZX.pqr" # PQR file (ignored when given as argument)
 
 @inline function plotpotential(
-    x   ::Vector{T},
-    y   ::Vector{T},
-    z   ::Vector{T};
+    x::Vector{T},
+    y::Vector{T},
+    z::Vector{T};
     name::String = "",
     reac::Bool = false
 ) where T
@@ -42,12 +42,9 @@ const fpqr = "xie/2LZX.pqr" # PQR file (ignored when given as argument)
 end
 
 # generate observation points
-Ξ = collect(Iterators.flatten(obspoints_plane(
-    [-lval,  lval, zero(lval)],
-    [-lval, -lval, zero(lval)],
-    [ lval, -lval, zero(lval)],
-    grid, grid
-)))
+x = range(-lval, lval, length=grid)
+y = range(-lval, lval, length=grid)
+Ξ = [[xi, yi, zero(xi)] for xi in x for yi in y]
 plot_x = getindex.(Ξ, 1)
 plot_y = getindex.(Ξ, 2)
 

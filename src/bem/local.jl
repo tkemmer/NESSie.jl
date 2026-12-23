@@ -45,7 +45,7 @@ Computes the full local or nonlocal cauchy data on the surface of the given biom
     * `restart::Int = 200`
     * `Pl = Preconditioners.DiagonalPreconditioner(A)`
 
-!!! note
+!!! note "Solver implementations"
     The `:blas` method uses an explicit representation for the BEM systems and requires a
     substantial amount of memory that might easily exceed the available resources on your machine
     (the memory demands scale quadratically with the number of surface elements). The `:gmres`
@@ -55,6 +55,23 @@ Computes the full local or nonlocal cauchy data on the surface of the given biom
     several hours, depending on the system size. If possible, we recommend the use of our CUDA-
     accelerated solvers from the [`CuNESSie.jl`](https://github.com/tkemmer/CuNESSie.jl) package
     instead.
+
+!!! note "Nonlocal boundary condition"
+    The nonlocal BEM system follows [[Hil05]](@ref Bibliography) (Theorem 5.4.1). It closes
+    the system with the approximation (5.181),
+    ``\\mathbf{D}_Σ ⋅ \\hat{\\mathbf{n}} = -ε_0 ε_∞ ∂_n φ_Σ``, which neglects the nonlocal
+    integral in the normal component of the dielectric displacement (5.180). Combined with
+    the interface condition (5.177), this replaces ``∂_n ψ_Σ`` by ``ε_0 ε_∞ ∂_n φ_Σ``,
+    that is, ``ε_Ω ∂_n (φ^* + φ_{mol}) = ε_∞ ∂_n φ_Σ`` on ``Γ``. The nonlocal solutions
+    therefore converge to the solution of this approximate model rather than to the full
+    nonlocal (Lorentzian) model
+    (cf. [`NonlocalXieModel2`](@ref NESSie.TestModel.NonlocalXieModel2)). In particular,
+    they do not converge to any of the analytical nonlocal test models in
+    `NESSie.TestModel`. For a Born ion of radius ``a``, the approximate model replaces the
+    factor ``\\sinh(ν)e^{-ν}/ν`` of the nonlocal Born formula (Eq. 3.57) by ``1/(1+ν)``,
+    with ``ν = \\sqrt{ε_Σ/ε_∞}\\,a/λ``. For the default parameters, the resulting deviation
+    in the reaction field energy is about 2 % for a Born ion and can exceed 10 % for
+    multi-charge [`XieSphere`](@ref NESSie.TestModel.XieSphere) models.
  """
 function solve(
     lt::Type{<: LocalityType},
@@ -80,7 +97,7 @@ Computes the full local or nonlocal cauchy data on the surface of the biomolecul
 [`LocalBEMResult{T, Triangle{T}}`](@ref) or [`NonlocalBEMResult{T, Triangle{T}}`](@ref)
 """
 function _solve_explicit(
-         ::Type{LocalES},
+    ::Type{LocalES},
     model::Model{T, Triangle{T}}
 ) where T
     # observation points ξ
@@ -136,7 +153,7 @@ function _solve_explicit(
         b = (K - σ) ⋅ umol - εΩ/εΣ ⋅ V ⋅ qmol, and
         M = (1 + εΩ/εΣ) ⋅ σ + (εΩ/εΣ - 1) ⋅ K.
     =#
-    u = m \ b
+    u = lu!(m) \ b
 
     # b_q = (σ + K) ⋅ u
     fill!(b, zero(T))
@@ -146,7 +163,7 @@ function _solve_explicit(
     #=
         q = V^{-1}⋅(σ + K)u
     =#
-    q = v \ b
+    q = lu!(v) \ b
 
     LocalBEMResult(model, u, q, umol, qmol)
 end
@@ -163,7 +180,7 @@ Implicit representation of the first local BEM system matrix.
 """
 struct LocalSystemMatrix{T} <: AbstractArray{T, 2}
     """Potential matrix `K`"""
-    K     ::InteractionMatrix{T, Vector{T}, Triangle{T}, Kfun{T}}
+    K::InteractionMatrix{T, Vector{T}, Triangle{T}, Kfun{T}}
     """System constants"""
     params::Option{T}
 end
@@ -209,7 +226,7 @@ Computes the full local or nonlocal cauchy data on the surface of the biomolecul
 [`LocalBEMResult{T, Triangle{T}}`](@ref) or [`NonlocalBEMResult{T, Triangle{T}}`](@ref)
 """
 function _solve_implicit(
-         ::Type{LocalES},
+    ::Type{LocalES},
     model::Model{T, Triangle{T}};
     kwargs...
 ) where T
