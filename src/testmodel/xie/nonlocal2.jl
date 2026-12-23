@@ -21,6 +21,12 @@ the computation of the electrostatic potentials.
 
 The model is created solely from the given [`XieSphere`](@ref NESSie.TestModel.XieSphere) and
 the number of terms to be used to approximate the original infinite sum (Eqs. 38a-b).
+
+!!! note
+    This model solves the full nonlocal (Lorentzian) problem, while
+    `BEM.solve(NonlocalES, ...)` uses the approximate interface condition (5.181) of
+    [[Hil05]](@ref Bibliography). The BEM results are thus not expected to converge to this
+    model (see [`NESSie.BEM.solve`](@ref)).
 """
 const NonlocalXieModel2{T} = XieTestModel{T, :NonlocalXieModel2}
 

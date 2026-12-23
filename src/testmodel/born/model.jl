@@ -14,6 +14,16 @@ with a single point charge located at its center (``ε_Ω = 1``).
     BornIon(charge::T, radius::T, params::Option{T} = defaultopt(BornIon{T}))
 
 Centers the sphere at ``(0, 0, 0)^T``.
+
+!!! note
+    The nonlocal potentials of Born ions follow Eqs. (3.55)-(3.58) of
+    [[Hil05]](@ref Bibliography), which are derived from a charged spherical shell with the
+    solvent integrals extended to all of ``ℝ^3``. They closely approximate, but are not
+    identical to, the full nonlocal model (cf.
+    [`NonlocalXieModel2`](@ref NESSie.TestModel.NonlocalXieModel2) with a single central
+    charge). The nonlocal BEM solver uses a different approximation (Eq. 5.181), and its
+    results differ from these potentials by a few percent, depending on the correlation
+    length λ (see [`NESSie.BEM.solve`](@ref)).
 """
 @auto_hash_equals mutable struct BornIon{T <: AbstractFloat}
     """Point charge at the sphere's center"""
