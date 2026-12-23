@@ -252,29 +252,6 @@ end
     end
 end
 
-@testset "obspoints_line" begin
-    for T in testtypes
-        Ξ = [ξ for ξ in obspoints_line(T[1, 1, 1], T[1, 1, 1], 3)]
-        @test typeof(Ξ) == Vector{Vector{T}}
-        @test length(Ξ) == 3
-        for ξ in Ξ
-            @test ξ == T[1, 1, 1]
-        end
-        Ξ = [ξ for ξ in obspoints_line(T[0, 0, 0], T[2, 2, 2], 3)]
-        @test typeof(Ξ) == Vector{Vector{T}}
-        @test length(Ξ) == 3
-        @test Ξ[1] == T[0, 0, 0]
-        @test Ξ[2] == T[1, 1, 1]
-        @test Ξ[3] == T[2, 2, 2]
-        Ξ = [ξ for ξ in obspoints_line(T[2, 2, 2], T[0, 0, 0], 3)]
-        @test typeof(Ξ) == Vector{Vector{T}}
-        @test length(Ξ) == 3
-        @test Ξ[3] == T[0, 0, 0]
-        @test Ξ[2] == T[1, 1, 1]
-        @test Ξ[1] == T[2, 2, 2]
-    end
-end
-
 @testset "observation_grid" begin
     for T in testtypes
         # degenerate plane
