@@ -129,3 +129,6 @@ function vertexnormals(model::Model{T, Triangle{T}}) where T
     end
     normals
 end
+
+# deprecated in v1.6 (to be removed in v2.0)
+@deprecate obspoints_plane(a, b, c, nba, nbc) eachrow(observation_grid(b, a, c, (nba, nbc)))

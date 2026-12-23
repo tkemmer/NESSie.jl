@@ -9,5 +9,5 @@ GeometryBasics.Rect
 GeometryBasics.mesh
 guess_domain
 nessie_data_path
-obspoints_plane
+observation_grid
 ```

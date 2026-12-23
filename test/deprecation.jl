@@ -31,6 +31,25 @@ end
     end
 end
 
+@testset "obspoints_plane" begin
+    for T in testtypes
+        Ξ = [collect(Ξ) for Ξ in (@test_deprecated obspoints_plane(
+            T[1, 0, 0], T[0, 0, -1], T[0, 1, 0], 3, 3
+        ))]
+        @test length(Ξ) == 3
+        @test Ξ[1] == [T[0, 0, -1], T[0, 0.5, -0.5], T[0, 1, 0]]
+        @test Ξ[2] == [T[0.5, 0, -0.5], T[0.5, 0.5, 0], T[0.5, 1, 0.5]]
+        @test Ξ[3] == [T[1, 0, 0], T[1, 0.5, 0.5], T[1, 1, 1]]
+        Ξ = [collect(Ξ) for Ξ in (@test_deprecated obspoints_plane(
+            T[1, 0, 0], T[1, 1, 1], T[0, 1, 0], 3, 3
+        ))]
+        @test length(Ξ) == 3
+        @test Ξ[1] == [T[1, 1, 1], T[0.5, 1, 0.5], T[0, 1, 0]]
+        @test Ξ[2] == [T[1, 0.5, 0.5], T[0.5, 0.5, 0], T[0, 0.5, -0.5]]
+        @test Ξ[3] == [T[1, 0, 0], T[0.5, 0, -0.5], T[0, 0, -1]]
+    end
+end
+
 @testset "meshunion" begin
     for T in testtypes
         nodes = Vector{T}[[0, 0, 0], [1, 0, 0], [0, 1, 0], [0, 0, 1]]

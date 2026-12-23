@@ -18,7 +18,7 @@ include("base/quadrature.jl")
 export QuadraturePoints, QuadPts2D, QuadPts3D, ElementQuad, TriangleQuad, quadraturepoints
 
 include("base/util.jl")
-export guess_domain, nessie_data_path, obspoints_plane
+export guess_domain, nessie_data_path, observation_grid
 
 include("base/potentials.jl")
 export PotentialType, SingleLayer, DoubleLayer, LocalityType, LocalES, NonlocalES,

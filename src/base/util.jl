@@ -285,42 +285,43 @@ end
 
 # =========================================================================================
 """
-    obspoints_plane(
-        a  ::AbstractVector{T},
-        b  ::AbstractVector{T},
-        c  ::AbstractVector{T},
-        nba::Int,
-        nbc::Int
+    observation_grid(
+        origin::AbstractVector{T},
+        a     ::AbstractVector{T},
+        b     ::AbstractVector{T},
+        dims  ::NTuple{2, Int}
     )
 
-Generates `nba` ⋅ `nbc` evenly distributed observation points on the parallelogram with the
-sides ``\\overline{BA}`` and ``\\overline{BC}`` and `a`, `b`, `c` being the location vectors
-to the points ``A``, ``B``, and ``C``, respectively.
+Generates an `na` × `nb` matrix of evenly distributed observation points on the
+parallelogram spanned by the corner `origin` and its two adjacent corners `a` and `b`,
+with `(na, nb) = dims`.
 
-# Arguments
- * `nba`   Number of observation points along ``\\overline{BA}``
- * `nbc`   Number of observation points along ``\\overline{BC}``
+Point `[i, j]` is located `(i - 1) / (na - 1)` of the way from `origin` towards `a` and
+`(j - 1) / (nb - 1)` of the way from `origin` towards `b`. In particular, `[1, 1]` is
+`origin`, `[end, 1]` is `a`, `[1, end]` is `b`, and `[end, end]` is the corner opposite
+to `origin`. If `na` (`nb`) is `1`, all points are located on the edge between `origin`
+and `b` (`a`).
 
 # Return type
-`Generator -> LinRange{Vector{T}, Int}`
+`Matrix{Vector{T}}`
 
 # Example
 ```julia
-for Ξ in obspoints_plane(...)
-    for ξ in Ξ
-        ...
-    end
-end
+Ξ = observation_grid([-10., 0, -10], [10., 0, -10], [-10., 0, 10], (200, 200))
+φ = espotential(Ξ, bem)  # 200 × 200 matrix
 ```
 """
-@inline function obspoints_plane(
-        a  ::AbstractVector{T},
-        b  ::AbstractVector{T},
-        c  ::AbstractVector{T},
-        nba::Int,
-        nbc::Int
-    ) where T
-    (LinRange(ξ, c .+ (ξ .- b), nbc) for ξ in LinRange(b, a, nba))
+function observation_grid(
+    origin::AbstractVector{T},
+    a     ::AbstractVector{T},
+    b     ::AbstractVector{T},
+    dims  ::NTuple{2, Int}
+) where T
+    u = a .- origin
+    v = b .- origin
+    # LinRange(0, 1, 1) throws, so a single point is placed at 0 explicitly
+    steps(n) = LinRange(zero(T), n == 1 ? zero(T) : one(T), n)
+    [origin .+ s .* u .+ t .* v for s in steps(dims[1]), t in steps(dims[2])]
 end
 
 

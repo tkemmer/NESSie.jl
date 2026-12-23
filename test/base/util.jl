@@ -275,26 +275,35 @@ end
     end
 end
 
-@testset "obspoints_plane" begin
+@testset "observation_grid" begin
     for T in testtypes
-        Ξ = [collect(Ξ) for Ξ in obspoints_plane(T[1, 1, 1], T[1, 1, 1], T[1, 1, 1], 3, 3)]
-        @test typeof(Ξ) == Vector{Vector{Vector{T}}}
-        @test length(Ξ) == 3
-        for row in Ξ
-            @test row == [T[1, 1, 1], T[1, 1, 1], T[1, 1, 1]]
-        end
-        Ξ = [collect(Ξ) for Ξ in obspoints_plane(T[1, 0, 0], T[0, 0, -1], T[0, 1, 0], 3, 3)]
-        @test typeof(Ξ) == Vector{Vector{Vector{T}}}
-        @test length(Ξ) == 3
-        @test Ξ[1] == [T[0, 0, -1], T[0, 0.5, -0.5], T[0, 1, 0]]
-        @test Ξ[2] == [T[0.5, 0, -0.5], T[0.5, 0.5, 0], T[0.5, 1, 0.5]]
-        @test Ξ[3] == [T[1, 0, 0], T[1, 0.5, 0.5], T[1, 1, 1]]
-        Ξ = [collect(Ξ) for Ξ in obspoints_plane(T[1, 0, 0], T[1, 1, 1], T[0, 1, 0], 3, 3)]
-        @test typeof(Ξ) == Vector{Vector{Vector{T}}}
-        @test length(Ξ) == 3
-        @test Ξ[1] == [T[1, 1, 1], T[0.5, 1, 0.5], T[0, 1, 0]]
-        @test Ξ[2] == [T[1, 0.5, 0.5], T[0.5, 0.5, 0], T[0, 0.5, -0.5]]
-        @test Ξ[3] == [T[1, 0, 0], T[0.5, 0, -0.5], T[0, 0, -1]]
+        # degenerate plane
+        Ξ = observation_grid(T[1, 1, 1], T[1, 1, 1], T[1, 1, 1], (3, 3))
+        @test Ξ isa Matrix{Vector{T}}
+        @test size(Ξ) == (3, 3)
+        @test all(==(T[1, 1, 1]), Ξ)
+
+        # square plane
+        Ξ = observation_grid(T[0, 0, -1], T[1, 0, 0], T[0, 1, 0], (3, 3))
+        @test Ξ isa Matrix{Vector{T}}
+        @test size(Ξ) == (3, 3)
+        @test Ξ[1, :] == [T[0, 0, -1], T[0, 0.5, -0.5], T[0, 1, 0]]
+        @test Ξ[2, :] == [T[0.5, 0, -0.5], T[0.5, 0.5, 0], T[0.5, 1, 0.5]]
+        @test Ξ[3, :] == [T[1, 0, 0], T[1, 0.5, 0.5], T[1, 1, 1]]
+
+        # non-square resolution
+        Ξ = observation_grid(T[0, 0, 0], T[2, 0, 0], T[0, 1, 0], (3, 2))
+        @test size(Ξ) == (3, 2)
+        @test Ξ[:, 1] == [T[0, 0, 0], T[1, 0, 0], T[2, 0, 0]]
+        @test Ξ[:, 2] == [T[0, 1, 0], T[1, 1, 0], T[2, 1, 0]]
+
+        # single row/column
+        Ξ = observation_grid(T[0, 0, 0], T[2, 0, 0], T[0, 2, 0], (1, 3))
+        @test Ξ == reshape([T[0, 0, 0], T[0, 1, 0], T[0, 2, 0]], 1, 3)
+        Ξ = observation_grid(T[0, 0, 0], T[2, 0, 0], T[0, 2, 0], (3, 1))
+        @test Ξ == reshape([T[0, 0, 0], T[1, 0, 0], T[2, 0, 0]], 3, 1)
+        Ξ = observation_grid(T[0, 0, 0], T[2, 0, 0], T[0, 2, 0], (0, 3))
+        @test size(Ξ) == (0, 3)
     end
 end
 
