@@ -136,7 +136,7 @@ function _solve_explicit(
         b = (K - σ) ⋅ umol - εΩ/εΣ ⋅ V ⋅ qmol, and
         M = (1 + εΩ/εΣ) ⋅ σ + (εΩ/εΣ - 1) ⋅ K.
     =#
-    u = m \ b
+    u = lu!(m) \ b
 
     # b_q = (σ + K) ⋅ u
     fill!(b, zero(T))
@@ -146,7 +146,7 @@ function _solve_explicit(
     #=
         q = V^{-1}⋅(σ + K)u
     =#
-    q = v \ b
+    q = lu!(v) \ b
 
     LocalBEMResult(model, u, q, umol, qmol)
 end

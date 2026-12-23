@@ -138,7 +138,7 @@ function _solve_explicit(
     axpy!(εΩ/ε∞, buffer, m32)
 
     # solve system
-    cauchy = m \ rhs
+    cauchy = lu!(m) \ rhs
 
     NonlocalBEMResult(
         model,
