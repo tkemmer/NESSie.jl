@@ -52,7 +52,8 @@ Creates an OFF file from a given surface model.
 Creates the OFF file by name rather than `IOStream` object.
 """
 @inline function writeoff(stream::IOStream, model::Model{T, Triangle{T}}) where T
-    _writeoff(Stream{format"OFF"}(stream), model)
+    # MeshIO closes the stream after writing, which is not ours to close
+    _writeoff(Stream{format"OFF"}(_NonClosingIO(stream)), model)
 end
 
 @inline function writeoff(fname::AbstractString, model::Model{T, Triangle{T}}) where T
@@ -62,3 +63,20 @@ end
 @inline function _writeoff(f, model::Model{T, Triangle{T}}) where T
     save(f, GeometryBasics.mesh(model))
 end
+
+
+# =========================================================================================
+"""
+    _NonClosingIO{S <: IO} <: IO
+
+Write-only wrapper for an `IO` object that forwards all writes to it but ignores `close`.
+"""
+struct _NonClosingIO{S <: IO} <: IO
+    io::S
+end
+
+@inline Base.write(w::_NonClosingIO, x::UInt8) = write(w.io, x)
+@inline Base.unsafe_write(w::_NonClosingIO, p::Ptr{UInt8}, n::UInt) = unsafe_write(w.io, p, n)
+@inline Base.isopen(w::_NonClosingIO) = isopen(w.io)
+@inline Base.iswritable(w::_NonClosingIO) = iswritable(w.io)
+@inline Base.close(::_NonClosingIO) = nothing

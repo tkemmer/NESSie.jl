@@ -64,3 +64,15 @@ end
         end
     end
 end
+
+@testset "writeoff (stream remains open)" begin
+    model = Format.readoff(nessie_data_path("test/simple.off"))
+    mktemp() do fname, fh
+        Format.writeoff(fh, model)
+        @test isopen(fh)
+        println(fh, "# trailing comment")
+        close(fh)
+        @test endswith(read(fname, String), "# trailing comment\n")
+        @test Format.readoff(fname) == model
+    end
+end

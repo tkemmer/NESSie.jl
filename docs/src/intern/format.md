@@ -15,3 +15,8 @@ readhmo_charges
 readmsms_nodes
 readmsms_elements
 ```
+
+## Utility functions
+```@docs
+_NonClosingIO
+```
