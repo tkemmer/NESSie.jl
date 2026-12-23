@@ -56,7 +56,7 @@ surface(plot_x, plot_y, rfpotential(Ξ, xie_local);
 )
 ```
 
-The surface plot above shows the **reaction field potential** computed from the analytical local model. The reaction field potential $\varphi^* = \varphi − \varphi_{mol}$ (the total electrostatic potential minus the molecular/Coulombic potential) captures the dielectric medium's response to the embedded charges. The pattern shows the potential strongest near the charge locations projected onto the xy-plane, decaying toward the edges of the plot region.
+The surface plot above shows the **reaction field potential** computed from the analytical local model. The reaction field potential $\varphi^* = \varphi − \varphi_{mol}$ (the total electrostatic potential minus the molecular/Coulombic potential) captures the dielectric medium's response to the embedded charges. Since the 2LZX point charges carry a net charge of −5 e, the solvent response yields a positive reaction field potential. It forms a plateau inside the sphere (i.e., within 1 Å of its center), peaks just beneath the sphere surface, and decays outside of the sphere toward the edges of the plot region.
 
 Now, let's move on to the BEM approximation:
 
@@ -108,7 +108,7 @@ surface(plot_x, plot_y, rfpotential(Ξ, bem_nonlocal; surface_margin = 0.05);
 )
 ```
 
-The `surface_margin = 0.05` parameter offsets the evaluation grid slightly above the molecular surface to avoid singularities when computing the BEM reaction field potential outside the domain. Again, the approximation resembles the analytical solution, albeit less closely as in the local case. The differences nearly vanish, however, in the full electrostatic potentials, which are dominated by the molecular potentials:
+The `surface_margin = 0.05` keyword widens the band around the sphere surface (in Å) within which observation points are treated as surface points (see [`guess_domain`](@ref)). Since our grid crosses the sphere surface, this avoids evaluating the interior and exterior formulas at points very close to the surface, where they become numerically unstable. Again, the approximation resembles the analytical solution, albeit less closely than in the local case. The differences nearly vanish, however, in the full electrostatic potentials, which are dominated by the molecular potentials:
 
 ```{julia}
 surface(plot_x, plot_y, espotential(Ξ, xie_nonlocal);

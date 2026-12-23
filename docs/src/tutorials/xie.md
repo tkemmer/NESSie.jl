@@ -48,7 +48,7 @@ surface(plot_x, plot_y, rfpotential(Ξ, xie_local);
 
 ![](xie_files/figure-commonmark/cell-5-output-1.svg)
 
-The surface plot above shows the **reaction field potential** computed from the analytical local model. The reaction field potential $\varphi^* = \varphi − \varphi_{mol}$ (the total electrostatic potential minus the molecular/Coulombic potential) captures the dielectric medium’s response to the embedded charges. The pattern shows the potential strongest near the charge locations projected onto the xy-plane, decaying toward the edges of the plot region.
+The surface plot above shows the **reaction field potential** computed from the analytical local model. The reaction field potential $\varphi^* = \varphi − \varphi_{mol}$ (the total electrostatic potential minus the molecular/Coulombic potential) captures the dielectric medium’s response to the embedded charges. Since the 2LZX point charges carry a net charge of −5 e, the solvent response yields a positive reaction field potential. It forms a plateau inside the sphere (i.e., within 1 Å of its center), peaks just beneath the sphere surface, and decays outside of the sphere toward the edges of the plot region.
 
 Now, let’s move on to the BEM approximation:
 
@@ -68,13 +68,13 @@ surface(plot_x, plot_y, rfpotential(Ξ, bem_local);
 
     Info    : Meshing 1D...
     Info    : [ 40%] Meshing curve 2 (Circle)
-    Info    : Done meshing 1D (Wall 9.0909e-05s, CPU 9.6e-05s)
+    Info    : Done meshing 1D (Wall 0.000151588s, CPU 0.000147s)
     Info    : Meshing 2D...
     Info    : Meshing surface 1 (Sphere, Frontal-Delaunay)
-    Info    : Done meshing 2D (Wall 0.0248435s, CPU 0.024791s)
+    Info    : Done meshing 2D (Wall 0.0492693s, CPU 0.047296s)
     Info    : 976 nodes 1975 elements
-    Info    : Writing '/tmp/jl_2Vk1Mn6XYF.msh'...
-    Info    : Done writing '/tmp/jl_2Vk1Mn6XYF.msh'
+    Info    : Writing '/tmp/jl_6TOTmDazmd.msh'...
+    Info    : Done writing '/tmp/jl_6TOTmDazmd.msh'
 
 ![](xie_files/figure-commonmark/cell-6-output-2.svg)
 
@@ -116,17 +116,17 @@ surface(plot_x, plot_y, rfpotential(Ξ, bem_nonlocal; surface_margin = 0.05);
 
     Info    : Meshing 1D...
     Info    : [ 40%] Meshing curve 2 (Circle)
-    Info    : Done meshing 1D (Wall 8.1993e-05s, CPU 8.6e-05s)
+    Info    : Done meshing 1D (Wall 0.000103019s, CPU 0.000102s)
     Info    : Meshing 2D...
     Info    : Meshing surface 1 (Sphere, Frontal-Delaunay)
-    Info    : Done meshing 2D (Wall 0.0256041s, CPU 0.025579s)
+    Info    : Done meshing 2D (Wall 0.0513315s, CPU 0.051328s)
     Info    : 976 nodes 1975 elements
-    Info    : Writing '/tmp/jl_I5IPSjqhoJ.msh'...
-    Info    : Done writing '/tmp/jl_I5IPSjqhoJ.msh'
+    Info    : Writing '/tmp/jl_G18Fmv4Nqp.msh'...
+    Info    : Done writing '/tmp/jl_G18Fmv4Nqp.msh'
 
 ![](xie_files/figure-commonmark/cell-8-output-2.svg)
 
-The `surface_margin = 0.05` parameter offsets the evaluation grid slightly above the molecular surface to avoid singularities when computing the BEM reaction field potential outside the domain. Again, the approximation resembles the analytical solution, albeit less closely as in the local case. The differences nearly vanish, however, in the full electrostatic potentials, which are dominated by the molecular potentials:
+The `surface_margin = 0.05` keyword widens the band around the sphere surface (in Å) within which observation points are treated as surface points (see [`guess_domain`](@ref)). Since our grid crosses the sphere surface, this avoids evaluating the interior and exterior formulas at points very close to the surface, where they become numerically unstable. Again, the approximation resembles the analytical solution, albeit less closely than in the local case. The differences nearly vanish, however, in the full electrostatic potentials, which are dominated by the molecular potentials:
 
 ``` julia
 surface(plot_x, plot_y, espotential(Ξ, xie_nonlocal);

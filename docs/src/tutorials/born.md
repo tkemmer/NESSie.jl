@@ -43,22 +43,22 @@ vline!(p, [ion.radius]; color = :black, lw = 2, label = nothing)
 Before computing the numerically approximated potentials, we first need to generate a suitable triangle mesh for the ion surface. This can be achieved through the [`Model`](@ref) constructor:
 
 ``` julia
-model = Model(ion; lc_max = 0.08)
+model = Model(ion; lc_min = 0.05, lc_max = 0.08)
 ```
 
     Info    : Meshing 1D...
     Info    : [ 40%] Meshing curve 2 (Circle)
-    Info    : Done meshing 1D (Wall 8.053e-05s, CPU 8.2e-05s)
+    Info    : Done meshing 1D (Wall 0.000151848s, CPU 0.000147s)
     Info    : Meshing 2D...
     Info    : Meshing surface 1 (Sphere, Frontal-Delaunay)
-    Info    : Done meshing 2D (Wall 0.0647089s, CPU 0.064672s)
-    Info    : 2480 nodes 4998 elements
-    Info    : Writing '/tmp/jl_DgbSxgFgds.msh'...
-    Info    : Done writing '/tmp/jl_DgbSxgFgds.msh'
+    Info    : Done meshing 2D (Wall 0.123903s, CPU 0.122907s)
+    Info    : 2467 nodes 4972 elements
+    Info    : Writing '/tmp/jl_8JyFGJM149.msh'...
+    Info    : Done writing '/tmp/jl_8JyFGJM149.msh'
 
-    NESSie.Model{Float64, NESSie.Triangle{Float64}}(nodes = 2480, elements = 4956, charges = 1)
+    NESSie.Model{Float64, NESSie.Triangle{Float64}}(nodes = 2467, elements = 4930, charges = 1)
 
-The `lc_max` parameter controls the number of triangles the sphere is represented by and can be adjusted depending on the desired accuracy. We compute the electrostatic potentials the same way, but now pass parameters derived from the `model`:
+The `lc_min` and `lc_max` parameters bound the characteristic length (roughly, the edge length in Å) of the generated triangles and thus control the number of triangles the sphere is represented by. They can be adjusted depending on the desired accuracy. We compute the electrostatic potentials the same way, but now pass parameters derived from the `model`:
 
 ``` julia
 using NESSie.BEM
@@ -84,7 +84,7 @@ The BEM-approximated potentials (markers) are overlaid on the exact Born analyti
 
 ## Solvation free energy
 
-So far we’ve looked at how the electrostatic potential varies through space. A single, highly informative scalar quantity that captures the entire picture is the *polar solvation free energy* — the electrostatic work required to transfer a charge from vacuum into the solvent cavity. This is also referred to as the *reaction field energy*. In full implicit-solvent calculations the total solvation free energy also includes a nonpolar contribution (cavity formation, dispersion, etc.), but the reaction field energy is typically the dominant term for charged and polar solutes.
+So far we’ve looked at how the electrostatic potential varies through space. A single, highly informative scalar quantity that captures the entire picture is the *polar solvation free energy* — the electrostatic work required to transfer the ion from vacuum into the solvent. This is also referred to as the *reaction field energy*. In full implicit-solvent calculations the total solvation free energy also includes a nonpolar contribution (cavity formation, dispersion, etc.), but the reaction field energy is typically the dominant term for charged and polar solutes.
 
 NESSie provides a [`rfenergy`](@ref) function that computes this quantity directly for both Born ions and BEM results — always in units of kJ/mol:
 
@@ -123,7 +123,7 @@ Finally, we can check how well the BEM approximation reproduces the analytical r
 @printf "BEM nonlocal: %.4f kJ/mol (analytical: %.4f)\n" bem_nonlocal_rfe born_nonlocal_rfe
 ```
 
-    BEM local:    -2705.2271 kJ/mol (analytical: -2702.5444)
-    BEM nonlocal: -1589.4194 kJ/mol (analytical: -1618.8041)
+    BEM local:    -2705.2358 kJ/mol (analytical: -2702.5444)
+    BEM nonlocal: -1589.4215 kJ/mol (analytical: -1618.8041)
 
-The close agreement confirms that the surface mesh generated with `lc_max = 0.08` is sufficiently fine for converged solvation energies.
+Both approximations agree well with their analytical counterparts, with relative errors of about 0.1 % (local) and 2 % (nonlocal) for the surface mesh generated above. Finer meshes (smaller `lc_min` and `lc_max`) reduce the error of the local approximation further at the cost of larger BEM systems, whereas the error of the nonlocal approximation remains at about 2 % even for considerably finer meshes.
