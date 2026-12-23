@@ -20,14 +20,12 @@ Let’s also generate a grid of observation points `Ξ` in the xy-plane (z = 0) 
 lval = 2.0   # grid size [-lval, lval]² in xy-plane
 gres = 40    # grid resolution (gres x gres)
 
-# generate observation points
-x = range(-lval, lval, length=gres)
-y = range(-lval, lval, length=gres)
-Ξ = [[xi, yi, zero(xi)] for xi in x for yi in y]
+# generate observation points (rows along y, columns along x)
+Ξ = observation_grid([-lval, -lval, 0], [-lval, lval, 0], [lval, -lval, 0], (gres, gres))
 
 # coordinate shorthand for plotting
-plot_x = getindex.(Ξ, 1)
-plot_y = getindex.(Ξ, 2);
+plot_x = range(-lval, lval, length=gres)
+plot_y = range(-lval, lval, length=gres);
 ```
 
 ## Local electrostatics
