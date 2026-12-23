@@ -14,6 +14,8 @@ xie = TestModel.XieSphere(1.0, Format.readpqr(nessie_data_path("xie/2LZX.pqr")),
 
 The setup above creates a [`TestModel.XieSphere`](@ref) model with radius 1 Å, loaded from the 2LZX PQR file shipped with NESSie, with dielectric parameters specified by [`Option`](@ref): solvent dielectric constant $\varepsilon_\Sigma = 80$, solute dielectric constant $\varepsilon_\Omega = 2$, high-frequency dielectric constant $\varepsilon_\infty = 2$, and correlation length $\lambda = 20$ Å.
 
+Note that a radius of 1 Å is far too small for a real protein, as the 2LZX charges (originally spanning about 14 Å from their centroid) are compressed into a sphere of radius 0.8 Å. The resulting potentials and energies are thus only meant for comparing the solvers. Since this sphere is much smaller than the correlation length $\lambda$, nonlocal effects are also exaggerated: The nonlocal reaction field energy is only about a quarter of the local one, compared to more than 90 % for a radius of 20 Å.
+
 Let’s also generate a grid of observation points `Ξ` in the xy-plane (z = 0) spanning the square region \[-2, 2\]² Å, used for plotting the electrostatic potentials:
 
 ``` julia
@@ -68,13 +70,13 @@ surface(plot_x, plot_y, rfpotential(Ξ, bem_local);
 
     Info    : Meshing 1D...
     Info    : [ 40%] Meshing curve 2 (Circle)
-    Info    : Done meshing 1D (Wall 0.000151588s, CPU 0.000147s)
+    Info    : Done meshing 1D (Wall 0.000151598s, CPU 0.000148s)
     Info    : Meshing 2D...
     Info    : Meshing surface 1 (Sphere, Frontal-Delaunay)
-    Info    : Done meshing 2D (Wall 0.0492693s, CPU 0.047296s)
+    Info    : Done meshing 2D (Wall 0.0510029s, CPU 0.050975s)
     Info    : 976 nodes 1975 elements
-    Info    : Writing '/tmp/jl_6TOTmDazmd.msh'...
-    Info    : Done writing '/tmp/jl_6TOTmDazmd.msh'
+    Info    : Writing '/tmp/jl_WZC3G7AVuv.msh'...
+    Info    : Done writing '/tmp/jl_WZC3G7AVuv.msh'
 
 ![](xie_files/figure-commonmark/cell-6-output-2.svg)
 
@@ -116,17 +118,17 @@ surface(plot_x, plot_y, rfpotential(Ξ, bem_nonlocal; surface_margin = 0.05);
 
     Info    : Meshing 1D...
     Info    : [ 40%] Meshing curve 2 (Circle)
-    Info    : Done meshing 1D (Wall 0.000103019s, CPU 0.000102s)
+    Info    : Done meshing 1D (Wall 0.000110528s, CPU 0.000108s)
     Info    : Meshing 2D...
     Info    : Meshing surface 1 (Sphere, Frontal-Delaunay)
-    Info    : Done meshing 2D (Wall 0.0513315s, CPU 0.051328s)
+    Info    : Done meshing 2D (Wall 0.0500698s, CPU 0.050068s)
     Info    : 976 nodes 1975 elements
-    Info    : Writing '/tmp/jl_G18Fmv4Nqp.msh'...
-    Info    : Done writing '/tmp/jl_G18Fmv4Nqp.msh'
+    Info    : Writing '/tmp/jl_W3Qduz8d0H.msh'...
+    Info    : Done writing '/tmp/jl_W3Qduz8d0H.msh'
 
 ![](xie_files/figure-commonmark/cell-8-output-2.svg)
 
-The `surface_margin = 0.05` keyword widens the band around the sphere surface (in Å) within which observation points are treated as surface points (see [`guess_domain`](@ref)). Since our grid crosses the sphere surface, this avoids evaluating the interior and exterior formulas at points very close to the surface, where they become numerically unstable. Again, the approximation resembles the analytical solution, albeit less closely than in the local case. The differences nearly vanish, however, in the full electrostatic potentials, which are dominated by the molecular potentials:
+The `surface_margin = 0.05` keyword widens the band around the sphere surface (in Å) within which observation points are treated as surface points (see [`guess_domain`](@ref)). Since our grid crosses the sphere surface, this avoids evaluating the interior and exterior formulas at points very close to the surface, where they become numerically unstable. Again, the approximation resembles the analytical solution, albeit less closely than in the local case. This is not a discretization error: The nonlocal BEM solver uses an approximate interface condition [\[Hil05\]](@ref "Bibliography") (Eq. 5.181) and thus solves a slightly different nonlocal model than [`TestModel.NonlocalXieModel2`](@ref), so the remaining differences persist for finer meshes (see [`BEM.solve`](@ref) for details). The differences nearly vanish, however, in the full electrostatic potentials, which are dominated by the molecular potentials:
 
 ``` julia
 surface(plot_x, plot_y, espotential(Ξ, xie_nonlocal);
@@ -169,3 +171,5 @@ using Printf
     BEM local:            -9319.9194 kJ/mol
     Analytical nonlocal:  -2198.7490 kJ/mol
     BEM nonlocal:         -2030.8937 kJ/mol
+
+The local energies agree to within about 0.3 %. The nonlocal energies, on the other hand, differ by about 8 %, which reflects the different nonlocal models solved by the BEM and the analytical test model rather than a lack of mesh resolution. For multi-charge systems like this one, this model difference is considerably larger than for a single Born ion.

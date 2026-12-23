@@ -48,13 +48,13 @@ model = Model(ion; lc_min = 0.05, lc_max = 0.08)
 
     Info    : Meshing 1D...
     Info    : [ 40%] Meshing curve 2 (Circle)
-    Info    : Done meshing 1D (Wall 0.000151848s, CPU 0.000147s)
+    Info    : Done meshing 1D (Wall 0.000150228s, CPU 0.000143s)
     Info    : Meshing 2D...
     Info    : Meshing surface 1 (Sphere, Frontal-Delaunay)
-    Info    : Done meshing 2D (Wall 0.123903s, CPU 0.122907s)
+    Info    : Done meshing 2D (Wall 0.121956s, CPU 0.121956s)
     Info    : 2467 nodes 4972 elements
-    Info    : Writing '/tmp/jl_8JyFGJM149.msh'...
-    Info    : Done writing '/tmp/jl_8JyFGJM149.msh'
+    Info    : Writing '/tmp/jl_uFyl8TCNej.msh'...
+    Info    : Done writing '/tmp/jl_uFyl8TCNej.msh'
 
     NESSie.Model{Float64, NESSie.Triangle{Float64}}(nodes = 2467, elements = 4930, charges = 1)
 
@@ -80,7 +80,7 @@ plot!(p, getindex.(Ξ, 3), [bem_local_es, bem_nonlocal_es];
 
 ![](born_files/figure-commonmark/cell-6-output-1.svg)
 
-The BEM-approximated potentials (markers) are overlaid on the exact Born analytical solutions (solid lines), showing close agreement between the two approaches.
+The BEM-approximated potentials (markers) are overlaid on the analytical Born solutions (solid lines), showing close agreement between the two approaches. Note that the nonlocal Born formulas and the nonlocal BEM solver are based on two different approximations of the nonlocal model [\[Hil05\]](@ref "Bibliography"), so a small deviation between them remains even for very fine meshes (see [`BEM.solve`](@ref) and [`TestModel.BornIon`](@ref) for details).
 
 ## Solvation free energy
 
@@ -126,4 +126,4 @@ Finally, we can check how well the BEM approximation reproduces the analytical r
     BEM local:    -2705.2358 kJ/mol (analytical: -2702.5444)
     BEM nonlocal: -1589.4215 kJ/mol (analytical: -1618.8041)
 
-Both approximations agree well with their analytical counterparts, with relative errors of about 0.1 % (local) and 2 % (nonlocal) for the surface mesh generated above. Finer meshes (smaller `lc_min` and `lc_max`) reduce the error of the local approximation further at the cost of larger BEM systems, whereas the error of the nonlocal approximation remains at about 2 % even for considerably finer meshes.
+Both approximations agree well with their analytical counterparts, with relative errors of about 0.1 % (local) and 2 % (nonlocal) for the surface mesh generated above. Finer meshes (smaller `lc_min` and `lc_max`) reduce the error of the local approximation further at the cost of larger BEM systems. The nonlocal difference, on the other hand, remains at about 2 % even for considerably finer meshes, since it is not a discretization error: The nonlocal BEM solver closes its system of equations with an approximate interface condition [\[Hil05\]](@ref "Bibliography") (Eq. 5.181) and converges to the exact solution of this approximate model (about -1588.8 kJ/mol for our ion), which differs slightly from the nonlocal Born formula.
