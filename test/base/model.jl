@@ -21,4 +21,15 @@
     @test repr(MIME"text/plain"(), model) == repr(model)
 end
 
-@test_skip Charge
+@testset "Charge" begin
+    for T in testtypes
+        charge = Charge(T(1), T(2), T(3), T(0.5))
+        @test charge isa Charge{T}
+        @test charge.pos isa Vector{T}
+        @test charge.pos == T[1, 2, 3]
+        @test charge.val isa T
+        @test charge.val == T(0.5)
+        @test charge == Charge(T[1, 2, 3], T(0.5))
+        @test charge != Charge(T[1, 2, 3], T(-0.5))
+    end
+end

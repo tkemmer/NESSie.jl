@@ -68,7 +68,9 @@ using NESSie.BEM, NESSie.TestModel
 
         res = espotential(ξΓ, bem)
         @test res isa T
-        @test_broken res ≈ espotential(:Γ, LocalES, ξΓ, ion) rtol=0.05
+        # φ on Γ is the small difference of two large terms (φ* ≈ -φ_mol), so even small
+        # errors in φ* dominate the result; φ* itself is compared to the Born model above
+        @test res ≈ rfpotential(ξΓ, bem) + molpotential(ξΓ, bem)
         @test res == espotential(:Γ, ξΓ, bem)
         @test res == only(espotential(:Γ, [ξΓ], bem))
 

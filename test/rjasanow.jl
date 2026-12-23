@@ -21,7 +21,33 @@
     end
 end
 
-@test_skip laplacecoll!
+@testset "laplacecoll!" begin
+    using NESSie.Rjasanow: laplacecoll, laplacecoll!
+    using NESSie.TestModel: bornion
+
+    for T in testtypes, ptype in (SingleLayer, DoubleLayer)
+        model = Model(bornion("Na", T))
+        elements = model.elements
+        Ξ = [elem.center for elem in elements[1:50:end]]
+        push!(Ξ, T[0, 0, 0], T[0, 0, 10], T[1, -2, 0.5])
+        ref = [laplacecoll(ptype, ξ, elem) for ξ in Ξ, elem in elements]
+
+        # matrix version: overwrites the destination
+        dest = fill(T(NaN), length(Ξ), length(elements))
+        @test laplacecoll!(ptype, dest, elements, Ξ) === nothing
+        @test dest ≈ ref
+
+        # vector version: adds the matrix-vector product to the destination
+        fvals = T[sin(i) for i in eachindex(elements)]
+        dest = zeros(T, length(Ξ))
+        @test laplacecoll!(ptype, dest, elements, Ξ, fvals) === nothing
+        @test dest ≈ ref * fvals
+
+        dest = ones(T, length(Ξ))
+        laplacecoll!(ptype, dest, elements, Ξ, fvals)
+        @test dest ≈ ref * fvals .+ 1
+    end
+end
 
 @testset "_laplacepot" begin
     using NESSie.Rjasanow: _laplacepot

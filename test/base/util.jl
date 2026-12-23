@@ -412,7 +412,57 @@ end
     @test gmsh.isInitialized() == 0
 end
 
-@test_skip nessie_data_path
-@test_skip _sign
-@test_skip cathetus
-@test_skip ddot
+@testset "nessie_data_path" begin
+    root = nessie_data_path()
+    @test root isa String
+    @test isdir(root)
+    @test basename(root) == "data"
+    @test nessie_data_path("xie") == joinpath(root, "xie")
+    @test nessie_data_path("xie", "2LZX.pqr") == joinpath(root, "xie", "2LZX.pqr")
+    @test isfile(nessie_data_path("xie", "2LZX.pqr"))
+end
+
+@testset "_sign" begin
+    using NESSie: _sign
+
+    for T in testtypes
+        u = T[1, 0, 0]
+        v = T[0, 1, 0]
+        @test _sign(u, v, T[0, 0, 1]) isa T
+        @test _sign(u, v, T[0, 0, 1]) == 1
+        @test _sign(u, v, T[1, 1, 2]) == 1
+        @test _sign(u, v, T[0, 0, -1]) == -1
+        @test _sign(v, u, T[0, 0, 1]) == -1
+        @test _sign(u, v, T[1, 0, 0]) == 0
+        @test _sign(u, T[0, 0, 0], T[0, 0, 1]) == 0
+        @test _sign(u, T[2, 0, 0], T[0, 0, 1]) == 0
+    end
+end
+
+@testset "cathetus" begin
+    using NESSie: cathetus
+
+    for T in testtypes
+        @test cathetus(T(2), T(0.5)) isa T
+        @test cathetus(T(2), T(0.5)) ≈ √T(3)
+        @test cathetus(T(5), T(0.6)) ≈ T(4)
+        @test cathetus(T(5), T(-0.6)) ≈ T(4)
+        @test cathetus(T(3), zero(T)) ≈ T(3)
+        @test cathetus(T(3), one(T)) == 0
+    end
+end
+
+@testset "ddot" begin
+    using NESSie: ddot
+
+    for T in testtypes
+        u = T[1, 2, 3]
+        v = T[3, 1, -1]
+        @test ddot(u, v, T[1, 1, 1]) isa T
+        @test ddot(u, v, T[1, 1, 1]) == 3
+        @test ddot(u, v, T[1, 0, 0]) == -2
+        @test ddot(u, v, T[0, 2, -1]) == -2
+        @test ddot(u, u, T[1, 2, 3]) == 0
+        @test ddot(u, v, T[0, 0, 0]) == 0
+    end
+end
