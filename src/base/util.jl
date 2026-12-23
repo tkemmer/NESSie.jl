@@ -336,9 +336,8 @@ The domain is determined based on the relative position to the triangle with the
 centroid.
 
 # Supported keyword arguments
- - `surface_margin::T = 1e-3` maximum |cos| ⋅ norm allowed between the vector from the
-   closest triangle's centroid to ξ and the triangle's unit normal vector before ξ is no
-   longer considered to be part of the Γ domain.
+ - `surface_margin::T = 1e-6` maximum (absolute) distance in Å between ξ and the plane of
+   the triangle with the closest centroid for ξ to be considered part of the Γ domain.
 
 # Return type
 `Symbol` (`:Ω`, `:Σ`, or `:Γ`)
